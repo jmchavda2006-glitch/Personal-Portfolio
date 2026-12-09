@@ -1,0 +1,136 @@
+/* ==========================================================================
+   SPECIAL THEME 3: SPIDER-MAN (BRAND NEW DAY SUIT INSPIRED)
+   File: themes/spider-man.css
+   Vibrant classic crimson-red & royal-blue suit palette, subtle web geometry,
+   sharp athletic borders, red-blue cursor, and tiny autonomous crawling spider.
+   ========================================================================== */
+
+body[data-theme="spider-man"] {
+    --lime-start: #14081c;
+    --lime-mid: #16163a;
+    --lime-end: #0a1430;
+    --blob-1-bg: #e11d48;
+    --blob-2-bg: #2563eb;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: rgba(226, 232, 240, 0.72);
+
+    --card-bg: linear-gradient(145deg, rgba(28, 18, 48, 0.76) 0%, rgba(14, 24, 58, 0.82) 100%);
+    --card-bg-hover: linear-gradient(145deg, rgba(44, 18, 56, 0.86) 0%, rgba(20, 36, 78, 0.9) 100%);
+    --card-border: rgba(239, 68, 68, 0.42);
+    --card-border-hover: rgba(59, 130, 246, 0.85);
+    --card-highlight: rgba(255, 255, 255, 0.22);
+    --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 0 18px rgba(225, 29, 72, 0.14);
+    --card-shadow-hover: 0 22px 52px rgba(0, 0, 0, 0.65), 0 0 28px rgba(37, 99, 235, 0.28);
+    --spotlight-color: rgba(239, 68, 68, 0.22);
+
+    --nav-bg: rgba(18, 16, 42, 0.85);
+    --pill-bg: rgba(26, 24, 58, 0.78);
+    --pill-bg-hover: rgba(38, 34, 82, 0.94);
+    --input-bg: rgba(14, 18, 42, 0.9);
+    --modal-surface: rgba(16, 18, 44, 0.97);
+
+    --primary-glow: #ef4444;
+    --secondary-glow: #1d4ed8;
+    --secondary-glow-hover: #1e40af;
+    --accent-bright: #f87171;
+    --accent-deep: #dc2626;
+    --accent-light: #93c5fd;
+    --accent-rgb: 239, 68, 68;
+    --secondary-rgb: 29, 78, 216;
+    --btn-primary-text-dark: #ffffff;
+    --gradient-main: linear-gradient(135deg, #ef4444 0%, #f87171 45%, #3b82f6 100%);
+}
+
+/* Subtle Suit Web-Line Accent Pattern */
+body[data-theme="spider-man"]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    opacity: 0.14;
+    background-image:
+        repeating-radial-gradient(circle at 50% 45%, transparent 0, transparent 48px, rgba(255, 255, 255, 0.22) 49px, transparent 50px),
+        repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, 0.18) 0deg 0.6deg, transparent 0.6deg 22.5deg);
+}
+
+/* Crisp Suit Panel Styling with Red/Blue Dual Accent */
+body[data-theme="spider-man"] .glass-card {
+    border-radius: 16px;
+    border-top: 2px solid rgba(239, 68, 68, 0.7);
+    border-bottom: 2px solid rgba(59, 130, 246, 0.65);
+}
+
+body[data-theme="spider-man"] .navbar {
+    border-radius: 18px;
+    border: 1.5px solid rgba(239, 68, 68, 0.45);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.48), 0 0 18px rgba(37, 99, 235, 0.22);
+}
+
+body[data-theme="spider-man"] .btn-primary {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 52%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 6px 22px rgba(220, 38, 38, 0.45);
+}
+
+body[data-theme="spider-man"] .btn-primary:hover {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.7), 0 6px 26px rgba(37, 99, 235, 0.5) !important;
+}
+
+body[data-theme="spider-man"] .gradient-text {
+    background: linear-gradient(135deg, #f87171 0%, #ffffff 50%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Spider-Man Red-Blue Custom Cursor */
+body[data-theme="spider-man"] .custom-cursor-arrow {
+    background: linear-gradient(135deg, #ef4444 0%, #3b82f6 100%);
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.75));
+}
+
+body[data-theme="spider-man"] .custom-cursor-dot {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.42) 0%, rgba(239, 68, 68, 0.16) 50%, transparent 74%);
+}
+
+/* Tiny Autonomous Crawling Spider Layer */
+#spidey-walker {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+    z-index: 4500;
+    will-change: transform;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 6px rgba(239, 68, 68, 0.55));
+}
+
+#spidey-walker .spidey-legs-a {
+    transform-origin: 16px 16px;
+    animation: spideyLegsA 0.24s ease-in-out infinite alternate;
+}
+
+#spidey-walker .spidey-legs-b {
+    transform-origin: 16px 16px;
+    animation: spideyLegsB 0.24s ease-in-out infinite alternate;
+}
+
+#spidey-walker.paused .spidey-legs-a,
+#spidey-walker.paused .spidey-legs-b {
+    animation-play-state: paused;
+}
+
+@keyframes spideyLegsA {
+    0% { transform: rotate(-6deg); }
+    100% { transform: rotate(6deg); }
+}
+
+@keyframes spideyLegsB {
+    0% { transform: rotate(6deg); }
+    100% { transform: rotate(-6deg); }
+}

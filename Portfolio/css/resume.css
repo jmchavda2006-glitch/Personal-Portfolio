@@ -16,7 +16,7 @@
 
 .resume-cta-icon {
     font-size: 3rem;
-    color: #10b981;
+    color: var(--primary-glow);
     margin-bottom: 1.25rem;
 }
 
@@ -59,7 +59,7 @@
 .modal-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(10, 42, 23, 0.35);
+    background: rgba(var(--secondary-rgb), 0.35);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -112,8 +112,8 @@
 }
 
 .modal-control-btn:hover {
-    background: rgba(16, 185, 129, 0.2);
-    border-color: #10b981;
+    background: rgba(var(--accent-rgb), 0.2);
+    border-color: var(--primary-glow);
     transform: scale(1.06);
 }
 
@@ -151,13 +151,13 @@
 .doc-title h1 {
     font-size: clamp(1.75rem, 3vw, 2.4rem);
     font-weight: 800;
-    color: #14532d;
+    color: var(--secondary-glow);
     margin-bottom: 0.25rem;
     letter-spacing: -0.8px;
 }
 
 .doc-subtitle {
-    color: #10b981;
+    color: var(--primary-glow);
     font-weight: 700;
     font-size: clamp(0.95rem, 1.3vw, 1.05rem);
 }
@@ -170,7 +170,7 @@
 }
 
 .doc-contact i {
-    color: #10b981;
+    color: var(--primary-glow);
     width: 16px;
     text-align: center;
     margin-right: 4px;
@@ -194,13 +194,13 @@
     font-size: 1.05rem;
     text-transform: uppercase;
     letter-spacing: 0.8px;
-    color: #14532d;
-    border-bottom: 1.5px solid #14532d;
+    color: var(--secondary-glow);
+    border-bottom: 1.5px solid var(--secondary-glow);
     padding-bottom: 0.3rem;
     margin-bottom: 1rem;
 }
 
-.doc-section-title i { margin-right: 0.45rem; color: #10b981; }
+.doc-section-title i { margin-right: 0.45rem; color: var(--primary-glow); }
 
 .doc-summary-text {
     font-size: 0.9rem;
@@ -222,12 +222,12 @@
 
 .doc-item-header h4 { font-size: 1.02rem; font-weight: 700; color: #111111; }
 .doc-date { font-size: 0.84rem; font-weight: 600; color: #666666; }
-.doc-org { font-size: 0.9rem; font-weight: 600; color: #10b981; margin-bottom: 0.35rem; }
+.doc-org { font-size: 0.9rem; font-weight: 600; color: var(--primary-glow); margin-bottom: 0.35rem; }
 .doc-grade { font-size: 0.88rem; margin-bottom: 0.35rem; color: #111111; }
 .doc-item p { font-size: 0.88rem; color: #444444; line-height: 1.55; }
 
 .doc-sub-skill-category { margin-bottom: 0.8rem; }
-.doc-sub-skill-category h5 { font-size: 0.9rem; font-weight: 700; color: #14532d; margin-bottom: 0.15rem; }
+.doc-sub-skill-category h5 { font-size: 0.9rem; font-weight: 700; color: var(--secondary-glow); margin-bottom: 0.15rem; }
 .doc-sub-skill-category p { font-size: 0.88rem; color: #444444; }
 
 .doc-bullet-list {
@@ -246,7 +246,7 @@
 
 .doc-bullet-list li::before {
     content: "•";
-    color: #10b981;
+    color: var(--primary-glow);
     font-weight: bold;
     position: absolute;
     left: 0;
@@ -333,12 +333,12 @@
     .doc-title h1 {
         font-size: 2.35rem !important;
         margin-bottom: 3px !important;
-        color: #14532d !important;
+        color: var(--secondary-glow) !important;
     }
 
     .doc-subtitle {
         font-size: 1.12rem !important;
-        color: #10b981 !important;
+        color: var(--primary-glow) !important;
     }
 
     .doc-contact {
@@ -349,7 +349,7 @@
 
     .doc-divider {
         margin: 0.6rem 0 1rem 0 !important;
-        border-top: 2px solid #14532d !important;
+        border-top: 2px solid var(--secondary-glow) !important;
     }
 
     .doc-body {
@@ -363,7 +363,7 @@
         font-size: 1.02rem !important;
         margin-bottom: 0.45rem !important;
         padding-bottom: 3px !important;
-        border-bottom: 1.5px solid #14532d !important;
+        border-bottom: 1.5px solid var(--secondary-glow) !important;
     }
     .doc-item { margin-bottom: 0.65rem !important; }
 }

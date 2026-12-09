@@ -1,7 +1,6 @@
 // ==========================================================================
 // SECTION 2: ABOUT ME & CATEGORIZED TECHNICAL STACK (DATA-DRIVEN)
 // File: sections/about.js
-// Renders skills dynamically from PORTFOLIO_STORE (Firestore + built-in defaults).
 // ==========================================================================
 
 window.renderAboutSection = function renderAboutSection() {
@@ -10,7 +9,9 @@ window.renderAboutSection = function renderAboutSection() {
     if (!mount || !store) return;
 
     const esc = store.escapeHtml;
-    const skills = (store.getData().skills) || [];
+    const data = store.getData();
+    const bio = (data.about && data.about.bio) || "";
+    const skills = data.skills || [];
 
     const skillsHtml = skills.map((skill) => {
         const levelBadge = skill.level
@@ -24,7 +25,7 @@ window.renderAboutSection = function renderAboutSection() {
             <h2 class="section-title reveal-on-scroll">About <span class="gradient-text">Me</span></h2>
             <div class="glass-card about-container reveal-on-scroll">
                 <div class="about-text">
-                    <p>I specialize in bridging the gap between technical system constraints and intuitive UI/UX design. My core focus lies in building secure, responsive web environments with a strong emphasis on client-side state management, interactive animation logic, and seamless front-end integration.</p>
+                    <p>${esc(bio)}</p>
                     
                     <h3 class="skills-heading">Technical Stack</h3>
 

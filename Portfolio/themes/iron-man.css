@@ -1,0 +1,211 @@
+/* ==========================================================================
+   SPECIAL THEME 1: IRON MAN (RED & GOLD MARK-85 ARMOR INSPIRED)
+   File: themes/iron-man.css
+   Includes full color palette + armored chamfered shapes, metallic shine
+   sweep, arc-reactor logo glow, and custom crimson-gold 3D cursor.
+   ========================================================================== */
+
+body[data-theme="iron-man"] {
+    --lime-start: #1a0406;
+    --lime-mid: #32080c;
+    --lime-end: #120204;
+    --blob-1-bg: #ef4444;
+    --blob-2-bg: #facc15;
+
+    --text-primary: #fef3c7;
+    --text-secondary: #e2c8b0;
+    --text-muted: rgba(254, 243, 199, 0.68);
+
+    --card-bg: linear-gradient(145deg, rgba(69, 10, 14, 0.72) 0%, rgba(36, 5, 8, 0.82) 100%);
+    --card-bg-hover: linear-gradient(145deg, rgba(92, 14, 18, 0.84) 0%, rgba(48, 8, 12, 0.9) 100%);
+    --card-border: rgba(250, 204, 21, 0.36);
+    --card-border-hover: rgba(250, 204, 21, 0.85);
+    --card-highlight: rgba(250, 204, 21, 0.32);
+    --card-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(239, 68, 68, 0.14);
+    --card-shadow-hover: 0 22px 54px rgba(0, 0, 0, 0.7), 0 0 30px rgba(250, 204, 21, 0.24);
+    --spotlight-color: rgba(250, 204, 21, 0.22);
+
+    --nav-bg: rgba(40, 6, 9, 0.84);
+    --pill-bg: rgba(65, 10, 14, 0.75);
+    --pill-bg-hover: rgba(96, 16, 20, 0.92);
+    --input-bg: rgba(30, 5, 8, 0.9);
+    --modal-surface: rgba(34, 6, 9, 0.97);
+
+    --primary-glow: #facc15;
+    --secondary-glow: #b91c1c;
+    --secondary-glow-hover: #991b1b;
+    --accent-bright: #fde047;
+    --accent-deep: #dc2626;
+    --accent-light: #fef08a;
+    --accent-rgb: 250, 204, 21;
+    --secondary-rgb: 185, 28, 28;
+    --btn-primary-text-dark: #1f0406;
+    --gradient-main: linear-gradient(135deg, #ef4444 0%, #facc15 65%, #fef08a 100%);
+}
+
+/* Armored Chamfered Shapes & Metallic Trim */
+body[data-theme="iron-man"] .glass-card {
+    border-radius: 6px 24px 6px 24px;
+    border-width: 1.5px;
+    box-shadow: var(--card-shadow), inset 0 1px 0 rgba(250, 204, 21, 0.45), inset 0 -1px 0 rgba(239, 68, 68, 0.4);
+}
+
+/* Animated Metallic Armor Sheen Sweep on Cards */
+body[data-theme="iron-man"] .glass-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(250, 204, 21, 0.14) 45%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(250, 204, 21, 0.12) 55%,
+        transparent 100%
+    );
+    transform: skewX(-20deg);
+    pointer-events: none;
+    z-index: 2;
+    transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-theme="iron-man"] .glass-card:hover::after {
+    left: 155%;
+}
+
+/* Armor-Plated Navbar & Buttons */
+body[data-theme="iron-man"] .navbar {
+    border-radius: 10px 26px 10px 26px;
+    border: 1.5px solid rgba(250, 204, 21, 0.42);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5), 0 0 18px rgba(239, 68, 68, 0.22);
+}
+
+body[data-theme="iron-man"] .btn,
+body[data-theme="iron-man"] .filter-tab-btn,
+body[data-theme="iron-man"] .skill-cat-btn {
+    border-radius: 6px 16px 6px 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+body[data-theme="iron-man"] .btn-primary {
+    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 52%, #eab308 100%) !important;
+    color: #fffbeb !important;
+    border-color: rgba(250, 204, 21, 0.75) !important;
+    box-shadow: 0 6px 22px rgba(220, 38, 38, 0.45), inset 0 1px 1px rgba(254, 240, 138, 0.6);
+}
+
+body[data-theme="iron-man"] .btn-primary:hover {
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.7), 0 8px 28px rgba(220, 38, 38, 0.55) !important;
+}
+
+/* Arc Reactor Subtle Cyan-White Core Glow on Hero Logo & Timeline Dots */
+body[data-theme="iron-man"] .site-logo,
+body[data-theme="iron-man"] .footer-logo-btn {
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.65), 0 0 36px rgba(250, 204, 21, 0.35);
+    border: 2px solid rgba(186, 230, 253, 0.85);
+}
+
+body[data-theme="iron-man"] .timeline-dot {
+    background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 45%, #b91c1c 100%);
+    border-color: #facc15;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.75), 0 0 8px rgba(250, 204, 21, 0.6);
+}
+
+body[data-theme="iron-man"] .gradient-text {
+    background: linear-gradient(135deg, #f87171 0%, #facc15 55%, #fef08a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Iron Man Crimson-Gold Metallic Cursor */
+body[data-theme="iron-man"] .custom-cursor-arrow {
+    background: linear-gradient(135deg, #ef4444 0%, #facc15 100%);
+    filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.75));
+}
+
+body[data-theme="iron-man"] .custom-cursor-dot {
+    background: radial-gradient(circle, rgba(250, 204, 21, 0.45) 0%, rgba(239, 68, 68, 0.18) 45%, transparent 72%);
+}
+
+/* Centered Mark-85 Inspired Arc Reactor Background (Shrinking & Glowing Pulse) */
+.ironman-arc-backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.ironman-arc-halo {
+    position: absolute;
+    width: clamp(260px, 44vw, 520px);
+    height: clamp(260px, 44vw, 520px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(6, 182, 212, 0.16) 42%, transparent 72%);
+    filter: blur(22px);
+    animation: arcHaloPulse 3.6s ease-in-out infinite;
+}
+
+.ironman-arc-svg {
+    width: clamp(210px, 34vw, 390px);
+    height: auto;
+    opacity: 0.42;
+    filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.55));
+    animation: arcSvgFloat 5.5s ease-in-out infinite;
+}
+
+.ironman-arc-svg .arc-pulse-core {
+    transform-origin: 160px 156px;
+    animation: arcCoreShrinkGlow 3.2s ease-in-out infinite;
+}
+
+.ironman-arc-svg .arc-pulse-ring {
+    transform-origin: 160px 156px;
+    animation: arcRingShrinkGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes arcCoreShrinkGlow {
+    0%, 100% {
+        transform: scale(0.84);
+        opacity: 0.65;
+        filter: drop-shadow(0 0 8px rgba(165, 243, 252, 0.5));
+    }
+    50% {
+        transform: scale(1.07);
+        opacity: 1;
+        filter: drop-shadow(0 0 26px rgba(165, 243, 252, 1));
+    }
+}
+
+@keyframes arcRingShrinkGlow {
+    0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.55;
+    }
+    50% {
+        transform: scale(1.03);
+        opacity: 0.96;
+    }
+}
+
+@keyframes arcHaloPulse {
+    0%, 100% {
+        transform: scale(0.82);
+        opacity: 0.45;
+    }
+    50% {
+        transform: scale(1.14);
+        opacity: 0.95;
+    }
+}
+
+@keyframes arcSvgFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}

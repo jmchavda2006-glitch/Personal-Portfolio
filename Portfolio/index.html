@@ -28,10 +28,24 @@
     <link rel="stylesheet" href="css/get-in-touch.css">
     <link rel="stylesheet" href="css/admin.css">
 
+    <!-- Modular Theme Folder (Theme Picker + Individual Color & Special Themes) -->
+    <link rel="stylesheet" href="themes/theme-picker.css">
+    <link rel="stylesheet" href="themes/lime-green.css">
+    <link rel="stylesheet" href="themes/sky-blue.css">
+    <link rel="stylesheet" href="themes/lavender.css">
+    <link rel="stylesheet" href="themes/gold.css">
+    <link rel="stylesheet" href="themes/silver.css">
+    <link rel="stylesheet" href="themes/iron-man.css">
+    <link rel="stylesheet" href="themes/jarvis.css">
+    <link rel="stylesheet" href="themes/spider-man.css">
+    <link rel="stylesheet" href="themes/doctor-strange.css">
+    <link rel="stylesheet" href="themes/thor.css">
+    <link rel="stylesheet" href="themes/loki.css">
+
     <!-- Google reCAPTCHA -->
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
-<body>
+<body data-theme="lime-green">
 
     <!-- Top Scroll Progress Glow Bar -->
     <div class="scroll-progress-container" aria-hidden="true">
@@ -62,8 +76,142 @@
             </ul>
 
             <div class="nav-actions">
+                <!-- Theme Picker Button (Same circular style, left of Dark/Light toggle) -->
+                <div class="theme-picker-wrapper">
+                    <button type="button" id="theme-picker-btn" class="theme-btn" title="Choose Portfolio Theme" aria-label="Choose Portfolio Theme" aria-haspopup="true" aria-expanded="false">
+                        <i class="fas fa-palette"></i>
+                    </button>
+
+                    <!-- Floating Theme Switcher Popup -->
+                    <div id="theme-picker-popup" class="theme-picker-popup" role="menu" aria-label="Select Portfolio Theme">
+                        <div class="theme-group-label">
+                            <i class="fas fa-bolt"></i> Special Themes
+                        </div>
+                        <div class="theme-options-list">
+                            <button type="button" class="theme-option-btn" data-theme-choice="iron-man" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-iron-man"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Iron Man</span>
+                                        <span class="theme-option-sub">Red &amp; Gold Armor</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="jarvis" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-jarvis"></span>
+                                    <span class="theme-option-meta">
+                                        <span>J.A.R.V.I.S.</span>
+                                        <span class="theme-option-sub">Blue Tech HUD</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="spider-man" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-spider-man"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Spider-Man</span>
+                                        <span class="theme-option-sub">Brand New Day Suit</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="doctor-strange" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-doctor-strange"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Doctor Strange</span>
+                                        <span class="theme-option-sub">Crimson &amp; Time Stone</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="thor" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-thor"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Thor</span>
+                                        <span class="theme-option-sub">Stormbreaker Lightning</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="loki" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-loki"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Loki</span>
+                                        <span class="theme-option-sub">Horns &amp; Scepter</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                        </div>
+
+                        <div class="theme-group-divider"></div>
+
+                        <div class="theme-group-label">
+                            <i class="fas fa-swatchbook"></i> Color Themes
+                        </div>
+                        <div class="theme-options-list">
+                            <button type="button" class="theme-option-btn active" data-theme-choice="lime-green" role="menuitemradio" aria-checked="true">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-lime-green"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Lime Green</span>
+                                        <span class="theme-option-sub">Default Glass</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="sky-blue" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-sky-blue"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Sky Blue</span>
+                                        <span class="theme-option-sub">Light &amp; Dark</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="lavender" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-lavender"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Lavender</span>
+                                        <span class="theme-option-sub">Pink Inspired</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="gold" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-gold"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Gold</span>
+                                        <span class="theme-option-sub">Premium Style</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                            <button type="button" class="theme-option-btn" data-theme-choice="silver" role="menuitemradio" aria-checked="false">
+                                <span class="theme-option-left">
+                                    <span class="theme-swatch swatch-silver"></span>
+                                    <span class="theme-option-meta">
+                                        <span>Silver</span>
+                                        <span class="theme-option-sub">Premium Style</span>
+                                    </span>
+                                </span>
+                                <i class="fas fa-check theme-active-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="theme-toggle-wrapper">
-                    <button type="button" id="theme-toggle-btn" class="theme-btn" title="Toggle Visual Interface Theme (Shortcut: T)" aria-label="Toggle Theme">
+                    <button type="button" id="theme-toggle-btn" class="theme-btn" title="Toggle Light / Dark Mode (Shortcut: T)" aria-label="Toggle Theme">
                         <i class="fas fa-moon"></i>
                     </button>
                 </div>
@@ -137,6 +285,10 @@
 
     <!-- Main Portfolio Interaction & Animation Engine -->
     <script src="js/main.js"></script>
+
+    <!-- Multi-Theme & Special Theme Controller -->
+    <script src="themes/special-fx.js"></script>
+    <script src="themes/theme-manager.js"></script>
 
     <!-- Secret 7-Tap Admin Login & Live Portfolio Editor -->
     <script src="js/admin.js"></script>

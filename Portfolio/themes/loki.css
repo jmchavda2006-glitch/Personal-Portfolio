@@ -1,0 +1,152 @@
+/* ==========================================================================
+   SPECIAL THEME 6: LOKI (GOD OF MISCHIEF EMERALD, GOLD HORNS & SCEPTER)
+   File: themes/loki.css
+   Regal Asgardian emerald-green & gleaming gold palette inspired by Loki's
+   horned crown, Chitauri scepter glint, and emerald illusion magic.
+   ========================================================================== */
+
+body[data-theme="loki"] {
+    --lime-start: #031209;
+    --lime-mid: #072213;
+    --lime-end: #020c06;
+    --blob-1-bg: #16a34a;
+    --blob-2-bg: #eab308;
+
+    --text-primary: #ecfdf5;
+    --text-secondary: #b6d3c2;
+    --text-muted: rgba(236, 253, 245, 0.68);
+
+    --card-bg: linear-gradient(145deg, rgba(8, 36, 20, 0.76) 0%, rgba(5, 22, 12, 0.86) 100%);
+    --card-bg-hover: linear-gradient(145deg, rgba(12, 50, 28, 0.86) 0%, rgba(8, 30, 17, 0.92) 100%);
+    --card-border: rgba(234, 179, 8, 0.42);
+    --card-border-hover: rgba(250, 204, 21, 0.88);
+    --card-highlight: rgba(250, 204, 21, 0.28);
+    --card-shadow: 0 16px 42px rgba(0, 0, 0, 0.56), 0 0 22px rgba(22, 163, 74, 0.16);
+    --card-shadow-hover: 0 22px 54px rgba(0, 0, 0, 0.7), 0 0 32px rgba(234, 179, 8, 0.28);
+    --spotlight-color: rgba(234, 179, 8, 0.2);
+
+    --nav-bg: rgba(5, 26, 14, 0.86);
+    --pill-bg: rgba(9, 40, 22, 0.78);
+    --pill-bg-hover: rgba(14, 58, 32, 0.94);
+    --input-bg: rgba(4, 20, 11, 0.9);
+    --modal-surface: rgba(5, 24, 13, 0.97);
+
+    --primary-glow: #22c55e;
+    --secondary-glow: #ca8a04;
+    --secondary-glow-hover: #a16207;
+    --accent-bright: #4ade80;
+    --accent-deep: #15803d;
+    --accent-light: #fde047;
+    --accent-rgb: 34, 197, 94;
+    --secondary-rgb: 202, 138, 4;
+    --btn-primary-text-dark: #041d0e;
+    --gradient-main: linear-gradient(135deg, #22c55e 0%, #eab308 65%, #fef08a 100%);
+}
+
+/* Horned Regal Curve Geometry & Golden-Emerald Trim */
+body[data-theme="loki"] .glass-card {
+    border-radius: 26px 4px 26px 4px;
+    border: 1.5px solid rgba(234, 179, 8, 0.44);
+    box-shadow:
+        var(--card-shadow),
+        inset 0 1px 0 rgba(250, 204, 21, 0.45),
+        inset 0 -1px 0 rgba(34, 197, 94, 0.4);
+}
+
+body[data-theme="loki"] .glass-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        112deg,
+        transparent 0%,
+        rgba(34, 197, 94, 0.14) 44%,
+        rgba(250, 204, 21, 0.22) 52%,
+        transparent 100%
+    );
+    transform: skewX(-18deg);
+    pointer-events: none;
+    z-index: 2;
+    transition: left 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-theme="loki"] .glass-card:hover::after {
+    left: 155%;
+}
+
+body[data-theme="loki"] .navbar {
+    border-radius: 24px 6px 24px 6px;
+    border: 1.5px solid rgba(234, 179, 8, 0.48);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.54), 0 0 20px rgba(34, 197, 94, 0.2);
+}
+
+body[data-theme="loki"] .btn-primary {
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 45%, #ca8a04 100%) !important;
+    color: #fefce8 !important;
+    border-color: rgba(250, 204, 21, 0.75) !important;
+    box-shadow: 0 6px 22px rgba(22, 163, 74, 0.4), 0 0 16px rgba(234, 179, 8, 0.35);
+}
+
+body[data-theme="loki"] .btn-primary:hover {
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.75), 0 8px 28px rgba(22, 163, 74, 0.55) !important;
+}
+
+body[data-theme="loki"] .site-logo,
+body[data-theme="loki"] .footer-logo-btn {
+    border: 2px solid rgba(250, 204, 21, 0.85);
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.7), 0 0 38px rgba(234, 179, 8, 0.38);
+}
+
+body[data-theme="loki"] .gradient-text {
+    background: linear-gradient(135deg, #4ade80 0%, #facc15 58%, #fef08a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Loki Emerald-Gold Scepter Cursor */
+body[data-theme="loki"] .custom-cursor-arrow {
+    background: linear-gradient(135deg, #4ade80 0%, #facc15 100%);
+    filter: drop-shadow(0 0 9px rgba(250, 204, 21, 0.8));
+}
+
+body[data-theme="loki"] .custom-cursor-dot {
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.4) 0%, rgba(250, 204, 21, 0.14) 55%, transparent 75%);
+}
+
+/* Centered Loki Crown Horns & Glowing Scepter Backdrop */
+.loki-emblem-backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.loki-emblem-svg {
+    width: clamp(230px, 36vw, 410px);
+    height: auto;
+    opacity: 0.26;
+    filter: drop-shadow(0 0 22px rgba(234, 179, 8, 0.5));
+    animation: lokiEmblemFloat 4.6s ease-in-out infinite;
+}
+
+.loki-emblem-svg .loki-scepter-gem {
+    transform-origin: 160px 158px;
+    animation: lokiGemGlow 2.8s ease-in-out infinite;
+}
+
+@keyframes lokiEmblemFloat {
+    0%, 100% { transform: translateY(0px) scale(0.98); opacity: 0.22; }
+    50% { transform: translateY(-7px) scale(1.02); opacity: 0.34; }
+}
+
+@keyframes lokiGemGlow {
+    0%, 100% { opacity: 0.65; filter: drop-shadow(0 0 6px #38bdf8); }
+    50% { opacity: 1; filter: drop-shadow(0 0 22px #7dd3fc); }
+}

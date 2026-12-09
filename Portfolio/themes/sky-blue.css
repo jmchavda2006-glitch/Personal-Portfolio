@@ -1,0 +1,69 @@
+/* ==========================================================================
+   COLOR THEME 2: SKY BLUE (LIGHT & DARK MODE)
+   File: themes/sky-blue.css
+   ========================================================================== */
+
+body[data-theme="sky-blue"] {
+    --lime-start: #f0f9ff;
+    --lime-mid: #e0f2fe;
+    --lime-end: #bae6fd;
+    --blob-1-bg: #ffffff;
+    --blob-2-bg: #7dd3fc;
+
+    --text-primary: #0c4a6e;
+    --text-secondary: #334155;
+    --text-muted: rgba(12, 74, 110, 0.68);
+
+    --card-bg: rgba(255, 255, 255, 0.58);
+    --card-bg-hover: rgba(255, 255, 255, 0.76);
+    --card-border: rgba(14, 165, 233, 0.28);
+    --card-border-hover: rgba(14, 165, 233, 0.6);
+    --card-highlight: rgba(255, 255, 255, 0.82);
+    --card-shadow: 0 12px 36px rgba(12, 74, 110, 0.07);
+    --card-shadow-hover: 0 20px 44px rgba(12, 74, 110, 0.14);
+    --spotlight-color: rgba(14, 165, 233, 0.14);
+
+    --nav-bg: rgba(255, 255, 255, 0.64);
+    --pill-bg: rgba(255, 255, 255, 0.7);
+    --pill-bg-hover: rgba(255, 255, 255, 0.96);
+    --input-bg: rgba(255, 255, 255, 0.9);
+    --modal-surface: rgba(255, 255, 255, 0.95);
+
+    --primary-glow: #0ea5e9;
+    --secondary-glow: #0c4a6e;
+    --secondary-glow-hover: #075985;
+    --accent-bright: #38bdf8;
+    --accent-deep: #0284c7;
+    --accent-light: #7dd3fc;
+    --accent-rgb: 14, 165, 233;
+    --secondary-rgb: 12, 74, 110;
+    --btn-primary-text-dark: #041b2d;
+    --gradient-main: linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 100%);
+}
+
+body[data-theme="sky-blue"].dark-theme {
+    --lime-start: #061424;
+    --lime-mid: #0b2239;
+    --lime-end: #030d19;
+    --blob-1-bg: #0ea5e9;
+    --blob-2-bg: #0284c7;
+
+    --text-primary: #e0f2fe;
+    --text-secondary: #94b2c7;
+    --text-muted: rgba(224, 242, 254, 0.65);
+
+    --card-bg: rgba(11, 34, 57, 0.58);
+    --card-bg-hover: rgba(15, 45, 75, 0.74);
+    --card-border: rgba(56, 189, 248, 0.25);
+    --card-border-hover: rgba(56, 189, 248, 0.62);
+    --card-highlight: rgba(56, 189, 248, 0.16);
+    --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.38);
+    --card-shadow-hover: 0 22px 50px rgba(0, 0, 0, 0.52), 0 0 25px rgba(14, 165, 233, 0.16);
+    --spotlight-color: rgba(56, 189, 248, 0.2);
+
+    --nav-bg: rgba(7, 25, 44, 0.75);
+    --pill-bg: rgba(12, 42, 70, 0.68);
+    --pill-bg-hover: rgba(18, 58, 96, 0.9);
+    --input-bg: rgba(7, 25, 44, 0.85);
+    --modal-surface: rgba(9, 30, 52, 0.96);
+}

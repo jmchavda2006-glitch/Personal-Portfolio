@@ -1,7 +1,6 @@
 // ==========================================================================
-// SECTION 5: FEATURED PROJECTS, CATEGORY FILTERS & CASE STUDY MODAL (DATA-DRIVEN)
+// SECTION 5: FEATURED PROJECTS, CUSTOM CATEGORY FILTERS & CASE STUDY MODAL
 // File: sections/projects.js
-// Renders project cards and modal details dynamically from PORTFOLIO_STORE.
 // ==========================================================================
 
 window.renderProjectsSection = function renderProjectsSection() {
@@ -10,18 +9,27 @@ window.renderProjectsSection = function renderProjectsSection() {
     if (!mount || !store) return;
 
     const esc = store.escapeHtml;
-    const projects = (store.getData().projects) || [];
+    const data = store.getData();
+    const projects = data.projects || [];
+    const categories = Array.isArray(data.projectCategories) && data.projectCategories.length
+        ? data.projectCategories
+        : [
+            { id: "uiux", label: "UI/UX & Figma", icon: "fab fa-figma" },
+            { id: "web", label: "Web Dev", icon: "fas fa-code" },
+            { id: "ai", label: "AI & Android", icon: "fas fa-microchip" }
+        ];
 
-    const counts = {
-        all: projects.length,
-        uiux: projects.filter((p) => p.category === 'uiux').length,
-        web: projects.filter((p) => p.category === 'web').length,
-        ai: projects.filter((p) => p.category === 'ai').length
-    };
+    const filterTabsHtml = categories.map((cat) => {
+        const count = projects.filter((p) => p.category === cat.id).length;
+        return `
+                <button type="button" class="filter-tab-btn" data-filter="${esc(cat.id)}">
+                    <i class="${esc(cat.icon || 'fas fa-folder')}"></i> ${esc(cat.label)} <span class="filter-count">${count}</span>
+                </button>`;
+    }).join("");
 
     const styleMap = {
         git: { cls: "p-btn-git", inline: "" },
-        emerald: { cls: "p-btn-ppt", inline: "background: #10b981;" },
+        emerald: { cls: "p-btn-ppt", inline: "background: var(--primary-glow);" },
         figma: { cls: "p-btn-ppt", inline: "background: #f24e1e;" },
         ppt: { cls: "p-btn-ppt", inline: "" },
         slate: { cls: "p-btn-git", inline: "background: #1f2937;" }
@@ -46,7 +54,6 @@ window.renderProjectsSection = function renderProjectsSection() {
         return `<div class="p-links-flex">\n                    ${rendered}\n                </div>`;
     }
 
-    // Keep window.PORTFOLIO_PROJECT_DATA synced for modal rendering in main.js
     const projectMap = {};
     projects.forEach((p) => {
         projectMap[p.id] = {
@@ -80,20 +87,12 @@ window.renderProjectsSection = function renderProjectsSection() {
         <section id="projects" class="projects-section">
             <h2 class="section-title reveal-on-scroll">Featured <span class="gradient-text">Projects</span></h2>
 
-            <!-- Interactive Category Filter Bar -->
+            <!-- Dynamic Category Filter Bar (Supports Custom Categories!) -->
             <div class="projects-filter-bar reveal-on-scroll" role="tablist" aria-label="Filter Projects by Category">
                 <button type="button" class="filter-tab-btn active" data-filter="all">
-                    All Projects <span class="filter-count">${counts.all}</span>
+                    All Projects <span class="filter-count">${projects.length}</span>
                 </button>
-                <button type="button" class="filter-tab-btn" data-filter="uiux">
-                    <i class="fab fa-figma"></i> UI/UX &amp; Figma <span class="filter-count">${counts.uiux}</span>
-                </button>
-                <button type="button" class="filter-tab-btn" data-filter="web">
-                    <i class="fas fa-code"></i> Web Dev <span class="filter-count">${counts.web}</span>
-                </button>
-                <button type="button" class="filter-tab-btn" data-filter="ai">
-                    <i class="fas fa-microchip"></i> AI &amp; Android <span class="filter-count">${counts.ai}</span>
-                </button>
+                ${filterTabsHtml}
             </div>
 
             <div class="projects-grid" id="projects-grid">

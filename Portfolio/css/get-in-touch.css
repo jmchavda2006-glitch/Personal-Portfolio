@@ -34,12 +34,12 @@
 }
 
 .contact-link-tag i {
-    color: #10b981;
+    color: var(--primary-glow);
 }
 
 .contact-link-tag:hover {
-    background: rgba(16, 185, 129, 0.16);
-    border-color: #10b981;
+    background: rgba(var(--accent-rgb), 0.16);
+    border-color: var(--primary-glow);
     transform: translateY(-2px);
 }
 
@@ -68,8 +68,8 @@
 
 .form-group input:focus,
 .form-group textarea:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+    border-color: var(--primary-glow);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.14);
 }
 
 .recaptcha-group {

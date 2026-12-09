@@ -1,0 +1,74 @@
+/* ==========================================================================
+   COLOR THEME 4: GOLD (PREMIUM CHAMPAGNE LIGHT & OBSIDIAN-GOLD DARK)
+   File: themes/gold.css
+   ========================================================================== */
+
+body[data-theme="gold"] {
+    --lime-start: #fffbeb;
+    --lime-mid: #fef3c7;
+    --lime-end: #fde68a;
+    --blob-1-bg: #ffffff;
+    --blob-2-bg: #fcd34d;
+
+    --text-primary: #78350f;
+    --text-secondary: #4b3d2c;
+    --text-muted: rgba(120, 53, 15, 0.68);
+
+    --card-bg: rgba(255, 253, 245, 0.62);
+    --card-bg-hover: rgba(255, 253, 245, 0.8);
+    --card-border: rgba(217, 119, 6, 0.3);
+    --card-border-hover: rgba(217, 119, 6, 0.62);
+    --card-highlight: rgba(255, 255, 255, 0.85);
+    --card-shadow: 0 12px 36px rgba(120, 53, 15, 0.08);
+    --card-shadow-hover: 0 20px 44px rgba(120, 53, 15, 0.16);
+    --spotlight-color: rgba(245, 158, 11, 0.16);
+
+    --nav-bg: rgba(255, 252, 240, 0.68);
+    --pill-bg: rgba(255, 252, 240, 0.72);
+    --pill-bg-hover: rgba(255, 255, 255, 0.96);
+    --input-bg: rgba(255, 255, 255, 0.92);
+    --modal-surface: rgba(255, 253, 245, 0.96);
+
+    --primary-glow: #d97706;
+    --secondary-glow: #78350f;
+    --secondary-glow-hover: #5c280a;
+    --accent-bright: #f59e0b;
+    --accent-deep: #b45309;
+    --accent-light: #fde047;
+    --accent-rgb: 217, 119, 6;
+    --secondary-rgb: 120, 53, 15;
+    --btn-primary-text-dark: #1c1204;
+    --gradient-main: linear-gradient(135deg, #78350f 0%, #d97706 60%, #f59e0b 100%);
+}
+
+body[data-theme="gold"].dark-theme {
+    --lime-start: #141008;
+    --lime-mid: #1f180b;
+    --lime-end: #0c0904;
+    --blob-1-bg: #f59e0b;
+    --blob-2-bg: #b45309;
+
+    --text-primary: #fef3c7;
+    --text-secondary: #cbb994;
+    --text-muted: rgba(254, 243, 199, 0.64);
+
+    --card-bg: rgba(31, 24, 11, 0.62);
+    --card-bg-hover: rgba(45, 34, 15, 0.78);
+    --card-border: rgba(245, 158, 11, 0.28);
+    --card-border-hover: rgba(251, 191, 36, 0.65);
+    --card-highlight: rgba(251, 191, 36, 0.18);
+    --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    --card-shadow-hover: 0 22px 50px rgba(0, 0, 0, 0.6), 0 0 28px rgba(245, 158, 11, 0.18);
+    --spotlight-color: rgba(251, 191, 36, 0.2);
+
+    --nav-bg: rgba(22, 17, 8, 0.78);
+    --pill-bg: rgba(38, 29, 13, 0.72);
+    --pill-bg-hover: rgba(56, 42, 18, 0.92);
+    --input-bg: rgba(22, 17, 8, 0.88);
+    --modal-surface: rgba(25, 19, 9, 0.97);
+
+    --primary-glow: #f59e0b;
+    --accent-bright: #fbbf24;
+    --accent-light: #fef08a;
+    --accent-rgb: 245, 158, 11;
+}

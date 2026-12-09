@@ -13,7 +13,7 @@
 }
 
 .credential-card {
-    border-left: 4px solid #10b981;
+    border-left: 4px solid var(--primary-glow);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -30,11 +30,11 @@
 }
 
 .credential-card h4 i {
-    color: #10b981;
+    color: var(--primary-glow);
 }
 
 .credential-btn {
-    background: rgba(16, 185, 129, 0.14);
+    background: rgba(var(--accent-rgb), 0.14);
     color: var(--text-primary);
     border: 1px solid var(--card-border);
     padding: 0.55rem 1.2rem;
@@ -47,14 +47,14 @@
 }
 
 .credential-btn i {
-    color: #10b981;
+    color: var(--primary-glow);
 }
 
 .credential-btn:hover {
-    background: rgba(16, 185, 129, 0.26);
-    border-color: #10b981;
+    background: rgba(var(--accent-rgb), 0.26);
+    border-color: var(--primary-glow);
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.2);
 }
 
 /* Certificate Verification Modal */

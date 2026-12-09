@@ -1,7 +1,7 @@
 // ==========================================================================
-// SECRET 7-TAP LOGO TRIGGER, FIREBASE LOGIN & LIVE ADMIN PORTFOLIO EDITOR
+// SECRET 7-TAP LOGO TRIGGER, FIREBASE LOGIN & FULL PORTFOLIO ADMIN STUDIO
 // File: js/admin.js
-// Tap J.png (Hero or Footer logo) 7 times rapidly to open the Admin Login.
+// Tabs: Home | About & Skills | Journey | Certificates | Projects | Resume
 // ==========================================================================
 
 (function initPortfolioAdmin() {
@@ -16,10 +16,11 @@
     let tapTimer = null;
 
     let draftData = store.getData();
-    let activeTab = "projects"; // "projects" | "skills" | "certificates"
-    let selectedIndex = { projects: 0, skills: 0, certificates: 0 };
+    let activeTab = "home"; // "home" | "about" | "journey" | "certificates" | "projects" | "resume"
+    let selectedIndex = { skills: 0, journey: 0, certificates: 0, projects: 0 };
     let isDirty = false;
     let currentProjectButtons = [];
+    let currentJourneyButtons = [];
 
     function notify(msg, ok = true) {
         if (typeof window.showNotification === "function") {
@@ -27,6 +28,64 @@
         } else {
             console.log(msg);
         }
+    }
+
+    // --- Helper: Compress uploaded image into lightweight Data URL for Firestore ---
+    function readAndCompressImage(file, maxDim = 1200, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+            if (!file) return reject(new Error("No file selected."));
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Could not read selected image."));
+            reader.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject(new Error("Invalid image file."));
+                img.onload = () => {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        const ratio = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const outType = file.type === "image/png" && file.size < 180000 ? "image/png" : "image/webp";
+                    let dataUrl = canvas.toDataURL(outType, quality);
+                    if (!dataUrl.startsWith("data:image/")) {
+                        dataUrl = canvas.toDataURL("image/jpeg", quality);
+                    }
+                    resolve({ dataUrl, fileName: file.name, mimeType: outType });
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // --- Helper: Read PDF or Image file for File Resume ---
+    function readResumeFile(file) {
+        return new Promise((resolve, reject) => {
+            if (!file) return reject(new Error("No file selected."));
+            if (file.type.startsWith("image/")) {
+                readAndCompressImage(file, 1400, 0.85).then(resolve).catch(reject);
+                return;
+            }
+            if (file.size > 720 * 1024) {
+                reject(new Error(`PDF is ${(file.size / 1024).toFixed(0)} KB. Keep PDFs under ~700 KB for Firestore storage, or place the PDF in your Portfolio/ folder and type its filename below.`));
+                return;
+            }
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Could not read file."));
+            reader.onload = () => resolve({
+                dataUrl: reader.result,
+                fileName: file.name,
+                mimeType: file.type || "application/pdf"
+            });
+            reader.readAsDataURL(file);
+        });
     }
 
     // --- 1. Mount Hidden Admin Modals into #admin-mount ---
@@ -40,7 +99,7 @@
             <div class="admin-modal-card">
                 <div class="admin-header">
                     <div class="admin-header-title">
-                        <i class="fas fa-shield-halved" style="color: #10b981; font-size: 1.35rem;"></i>
+                        <i class="fas fa-shield-halved" style="color: var(--primary-glow); font-size: 1.35rem;"></i>
                         <h2>Admin <span class="gradient-text">Access</span></h2>
                     </div>
                     <button type="button" class="admin-close-btn" id="admin-login-close" aria-label="Close login">
@@ -75,7 +134,7 @@
             <div class="admin-modal-card admin-dashboard-card">
                 <div class="admin-header">
                     <div class="admin-header-title">
-                        <i class="fas fa-sliders" style="color: #10b981; font-size: 1.35rem;"></i>
+                        <i class="fas fa-sliders" style="color: var(--primary-glow); font-size: 1.35rem;"></i>
                         <h2>Portfolio <span class="gradient-text">Admin Studio</span></h2>
                         <span id="admin-status-badge" class="admin-badge">
                             <i class="fas fa-circle-check"></i> Synced
@@ -98,30 +157,27 @@
                 </div>
 
                 <div class="admin-tabs" role="tablist">
-                    <button type="button" class="admin-tab-btn active" data-admin-tab="projects">
-                        <i class="fas fa-folder-open"></i> Projects (<span id="admin-count-projects">0</span>)
+                    <button type="button" class="admin-tab-btn active" data-admin-tab="home">
+                        <i class="fas fa-house"></i> Home
                     </button>
-                    <button type="button" class="admin-tab-btn" data-admin-tab="skills">
-                        <i class="fas fa-code"></i> Skills (<span id="admin-count-skills">0</span>)
+                    <button type="button" class="admin-tab-btn" data-admin-tab="about">
+                        <i class="fas fa-user-pen"></i> About &amp; Skills (<span id="admin-count-skills">0</span>)
+                    </button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="journey">
+                        <i class="fas fa-timeline"></i> Journey (<span id="admin-count-journey">0</span>)
                     </button>
                     <button type="button" class="admin-tab-btn" data-admin-tab="certificates">
                         <i class="fas fa-certificate"></i> Certificates (<span id="admin-count-certificates">0</span>)
                     </button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="projects">
+                        <i class="fas fa-folder-open"></i> Projects (<span id="admin-count-projects">0</span>)
+                    </button>
+                    <button type="button" class="admin-tab-btn" data-admin-tab="resume">
+                        <i class="fas fa-file-invoice"></i> Resume
+                    </button>
                 </div>
 
-                <div class="admin-workspace">
-                    <div class="admin-list-panel">
-                        <div class="admin-panel-top">
-                            <h3 id="admin-list-heading">Projects</h3>
-                            <button type="button" id="admin-add-new-btn" class="admin-btn admin-btn-primary" style="padding: 0.42rem 0.9rem; font-size: 0.8rem;">
-                                <i class="fas fa-plus"></i> Add New
-                            </button>
-                        </div>
-                        <div id="admin-item-list" class="admin-item-list"></div>
-                    </div>
-
-                    <div class="admin-editor-panel" id="admin-editor-panel"></div>
-                </div>
+                <div id="admin-tab-body"></div>
             </div>
         </div>
     `;
@@ -135,10 +191,7 @@
     const publishBtn = document.getElementById("admin-publish-btn");
     const resetBtn = document.getElementById("admin-reset-btn");
     const logoutBtn = document.getElementById("admin-logout-btn");
-    const addNewBtn = document.getElementById("admin-add-new-btn");
-    const listHeading = document.getElementById("admin-list-heading");
-    const itemListEl = document.getElementById("admin-item-list");
-    const editorPanelEl = document.getElementById("admin-editor-panel");
+    const tabBodyEl = document.getElementById("admin-tab-body");
 
     function syncBodyScroll() {
         const anyAdminOpen = loginModal.classList.contains("active") || dashboardModal.classList.contains("active");
@@ -217,10 +270,7 @@
         tapCount += 1;
         if (tapTimer) clearTimeout(tapTimer);
 
-        if (tapCount >= 2) {
-            // Prevent page jump on rapid multi-taps so 7 taps stay smooth
-            e.preventDefault();
-        }
+        if (tapCount >= 2) e.preventDefault();
 
         if (tapCount >= TAP_TARGET) {
             e.preventDefault();
@@ -235,7 +285,7 @@
         }, TAP_RESET_MS);
     });
 
-    // --- 3. Login Modal Events ---
+    // --- 3. Login & Top Controls ---
     document.getElementById("admin-login-close").addEventListener("click", closeLoginModal);
     document.getElementById("admin-login-overlay").addEventListener("click", closeLoginModal);
     document.getElementById("admin-dashboard-close").addEventListener("click", closeDashboardModal);
@@ -275,7 +325,6 @@
         }
     });
 
-    // --- 4. Dashboard Top Actions (Publish, Reset, Logout, Tabs, Add New) ---
     publishBtn.addEventListener("click", async () => {
         publishBtn.disabled = true;
         publishBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Publishing...`;
@@ -283,7 +332,7 @@
             await store.saveToFirestore(draftData);
             isDirty = false;
             updateStatusBadge();
-            notify("Portfolio updated & published live for all visitors!", true);
+            notify("All portfolio changes published live for visitors!", true);
         } catch (err) {
             console.error("Firestore publish error:", err);
             notify(err.message || "Failed to publish. Check Firestore Security Rules & UID.", false);
@@ -294,23 +343,20 @@
     });
 
     resetBtn.addEventListener("click", () => {
-        if (!window.confirm("Reset draft items back to the built-in portfolio defaults? (Click 'Save & Publish' afterward to overwrite live data.)")) {
+        if (!window.confirm("Reset all draft sections back to built-in defaults? (Click 'Save & Publish' afterward to overwrite live data.)")) {
             return;
         }
         draftData = store.getDefaultData();
-        selectedIndex = { projects: 0, skills: 0, certificates: 0 };
+        selectedIndex = { skills: 0, journey: 0, certificates: 0, projects: 0 };
+        store.setLocalData(draftData);
         markDirty();
         renderDashboard();
-        notify("Defaults loaded into editor. Click 'Save & Publish' to push live.", true);
+        notify("Defaults restored in preview. Click 'Save & Publish' to push live.", true);
     });
 
     logoutBtn.addEventListener("click", async () => {
         const auth = store.getAuth();
-        try {
-            if (auth) await auth.signOut();
-        } catch (err) {
-            console.warn(err);
-        }
+        try { if (auth) await auth.signOut(); } catch (err) { console.warn(err); }
         closeDashboardModal();
         notify("Signed out of Admin Studio.", true);
     });
@@ -324,254 +370,775 @@
         });
     });
 
-    addNewBtn.addEventListener("click", () => {
-        const ts = Date.now();
-        if (activeTab === "projects") {
-            draftData.projects.unshift({
-                id: `proj-${ts}`,
-                title: "New Project Title",
-                cardTitle: "New Project",
-                category: "web",
-                categoryLabel: "Frontend Web Application • 2026",
-                badge: "Web App",
-                icon: "fas fa-rocket",
-                shortDesc: "Short summary displayed on the project card.",
-                desc: "Full case-study description displayed inside the project details modal.",
-                tags: ["HTML5", "CSS3", "JavaScript"],
-                highlights: ["Key architectural highlight or feature."],
-                buttons: [
-                    { label: "Live Demo", url: "https://", icon: "fas fa-external-link-alt", style: "emerald", actionType: "link" },
-                    { label: "Source Code", url: "https://github.com/jmchavda2006-glitch", icon: "fab fa-github", style: "git", actionType: "link" }
-                ]
-            });
-            selectedIndex.projects = 0;
-        } else if (activeTab === "skills") {
-            draftData.skills.push({
-                id: `sk-${ts}`,
-                name: "New Skill",
-                group: "code",
-                icon: "fas fa-code",
-                level: ""
-            });
-            selectedIndex.skills = draftData.skills.length - 1;
-        } else if (activeTab === "certificates") {
-            draftData.certificates.unshift({
-                id: `cert-${ts}`,
-                date: "2026",
-                title: "New Certification",
-                icon: "fas fa-award",
-                org: "Issuing Organization",
-                desc: "Brief description of what you earned or built.",
-                buttonLabel: "View Certificate",
-                certSrc: ""
-            });
-            selectedIndex.certificates = 0;
-        }
-        markDirty();
-        renderDashboard();
-    });
-
-    // --- 5. Dashboard Rendering (List + Editor Form) ---
     function renderCounts() {
-        document.getElementById("admin-count-projects").textContent = draftData.projects.length;
-        document.getElementById("admin-count-skills").textContent = draftData.skills.length;
-        document.getElementById("admin-count-certificates").textContent = draftData.certificates.length;
+        document.getElementById("admin-count-skills").textContent = (draftData.skills || []).length;
+        document.getElementById("admin-count-journey").textContent = (draftData.journey || []).length;
+        document.getElementById("admin-count-certificates").textContent = (draftData.certificates || []).length;
+        document.getElementById("admin-count-projects").textContent = (draftData.projects || []).length;
     }
 
     function renderDashboard() {
         renderCounts();
-        const headingMap = { projects: "Projects", skills: "Technical Skills", certificates: "Certificates" };
-        listHeading.textContent = headingMap[activeTab];
-
-        const items = draftData[activeTab] || [];
-        if (selectedIndex[activeTab] >= items.length) {
-            selectedIndex[activeTab] = Math.max(0, items.length - 1);
-        }
-
-        if (!items.length) {
-            itemListEl.innerHTML = `<p class="admin-hint" style="text-align:center; padding: 1.5rem 0;">No items yet. Click <strong>Add New</strong> above.</p>`;
-            editorPanelEl.innerHTML = `<p class="admin-hint" style="text-align:center; padding: 2rem 0;">Select or create an item to edit.</p>`;
-            return;
-        }
-
-        itemListEl.innerHTML = items.map((item, idx) => {
-            const isSel = idx === selectedIndex[activeTab];
-            const title = activeTab === "projects" ? (item.cardTitle || item.title) : activeTab === "skills" ? item.name : item.title;
-            const sub = activeTab === "projects"
-                ? `${(item.category || "").toUpperCase()} • ${(item.buttons || []).length} btn(s)`
-                : activeTab === "skills"
-                    ? `${item.group}${item.level ? " • " + item.level : ""}`
-                    : item.org || item.date;
-
-            return `
-                <div class="admin-item-row ${isSel ? "selected" : ""}" data-select-idx="${idx}">
-                    <div class="admin-item-info">
-                        <div class="admin-item-title">${esc(title)}</div>
-                        <div class="admin-item-sub">${esc(sub)}</div>
-                    </div>
-                    <div class="admin-item-actions">
-                        <button type="button" class="admin-icon-btn" data-move-up="${idx}" title="Move Up" ${idx === 0 ? "disabled" : ""}>
-                            <i class="fas fa-arrow-up"></i>
-                        </button>
-                        <button type="button" class="admin-icon-btn" data-move-down="${idx}" title="Move Down" ${idx === items.length - 1 ? "disabled" : ""}>
-                            <i class="fas fa-arrow-down"></i>
-                        </button>
-                        <button type="button" class="admin-icon-btn danger" data-delete-idx="${idx}" title="Delete">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join("");
-
-        bindListEvents();
-        renderEditorForm(items[selectedIndex[activeTab]], selectedIndex[activeTab]);
+        if (activeTab === "home") renderHomeTab();
+        else if (activeTab === "about") renderAboutSkillsTab();
+        else if (activeTab === "journey") renderJourneyTab();
+        else if (activeTab === "certificates") renderCertificatesTab();
+        else if (activeTab === "projects") renderProjectsTab();
+        else if (activeTab === "resume") renderResumeTab();
     }
 
-    function bindListEvents() {
-        itemListEl.querySelectorAll("[data-select-idx]").forEach((row) => {
-            row.addEventListener("click", (e) => {
-                if (e.target.closest("button")) return;
-                selectedIndex[activeTab] = Number(row.getAttribute("data-select-idx"));
-                renderDashboard();
-            });
-        });
-
-        itemListEl.querySelectorAll("[data-move-up]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const idx = Number(btn.getAttribute("data-move-up"));
-                const arr = draftData[activeTab];
-                if (idx <= 0) return;
-                [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
-                selectedIndex[activeTab] = idx - 1;
-                markDirty();
-                renderDashboard();
-            });
-        });
-
-        itemListEl.querySelectorAll("[data-move-down]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const idx = Number(btn.getAttribute("data-move-down"));
-                const arr = draftData[activeTab];
-                if (idx >= arr.length - 1) return;
-                [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
-                selectedIndex[activeTab] = idx + 1;
-                markDirty();
-                renderDashboard();
-            });
-        });
-
-        itemListEl.querySelectorAll("[data-delete-idx]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const idx = Number(btn.getAttribute("data-delete-idx"));
-                draftData[activeTab].splice(idx, 1);
-                selectedIndex[activeTab] = Math.max(0, idx - 1);
-                markDirty();
-                renderDashboard();
-            });
-        });
-    }
-
-    function renderEditorForm(item, idx) {
-        if (!item) return;
-
-        if (activeTab === "projects") {
-            currentProjectButtons = store.deepClone(item.buttons || []);
-            editorPanelEl.innerHTML = `
-                <form id="admin-project-form">
-                    <div class="admin-grid-2">
-                        <div class="admin-field">
-                            <label>Card Title</label>
-                            <input type="text" id="pf-card-title" value="${esc(item.cardTitle || item.title)}" required>
-                        </div>
-                        <div class="admin-field">
-                            <label>Full Modal Title</label>
-                            <input type="text" id="pf-title" value="${esc(item.title)}" required>
-                        </div>
-                    </div>
-
-                    <div class="admin-grid-3">
-                        <div class="admin-field">
-                            <label>Filter Category</label>
-                            <select id="pf-category">
-                                <option value="uiux" ${item.category === "uiux" ? "selected" : ""}>UI/UX &amp; Figma</option>
-                                <option value="web" ${item.category === "web" ? "selected" : ""}>Web Dev</option>
-                                <option value="ai" ${item.category === "ai" ? "selected" : ""}>AI &amp; Android</option>
-                            </select>
-                        </div>
-                        <div class="admin-field">
-                            <label>Card Badge</label>
-                            <input type="text" id="pf-badge" value="${esc(item.badge || "")}" placeholder="e.g. Web App, UI/UX">
-                        </div>
-                        <div class="admin-field">
-                            <label>Font Awesome Icon</label>
-                            <input type="text" id="pf-icon" value="${esc(item.icon || "fas fa-cube")}" placeholder="fas fa-rocket">
+    // ======================================================================
+    // TAB 1: HOME SECTION EDITOR (Logo Upload, Availability, Tagline, Typing, Desc)
+    // ======================================================================
+    function renderHomeTab() {
+        const h = draftData.home || {};
+        tabBodyEl.innerHTML = `
+            <div class="admin-editor-panel">
+                <form id="admin-home-form">
+                    <div class="admin-upload-row">
+                        <img id="home-logo-preview" src="${esc(h.logoSrc || 'J.png')}" alt="Logo Preview" class="admin-img-thumb">
+                        <div style="flex: 1; min-width: 200px;">
+                            <div class="admin-field" style="margin-bottom: 0.45rem;">
+                                <label>Hero &amp; Footer Logo Image (J.png)</label>
+                                <input type="file" id="home-logo-file" accept="image/*">
+                            </div>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                                <input type="text" id="home-logo-src" value="${esc(h.logoSrc || 'J.png')}" placeholder="J.png or image URL" style="flex:1; min-width:160px; padding:0.45rem 0.7rem; border-radius:10px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary); font-size:0.82rem;">
+                                <button type="button" id="home-logo-reset" class="admin-btn admin-btn-secondary" style="padding:0.4rem 0.8rem; font-size:0.78rem;">Reset to J.png</button>
+                            </div>
                         </div>
                     </div>
 
                     <div class="admin-grid-2">
                         <div class="admin-field">
-                            <label>Modal Subtitle / Year</label>
-                            <input type="text" id="pf-cat-label" value="${esc(item.categoryLabel || "")}" placeholder="Frontend Web Application • 2026">
+                            <label>Availability Pill Line</label>
+                            <input type="text" id="hf-availability" value="${esc(h.availability || '')}" required>
                         </div>
                         <div class="admin-field">
-                            <label>Tech Tags (comma-separated)</label>
-                            <input type="text" id="pf-tags" value="${esc((item.tags || []).join(", "))}" placeholder="HTML5, CSS3, JavaScript">
+                            <label>Top Tagline (e.g. Bridging Code &amp; Aesthetics)</label>
+                            <input type="text" id="hf-tagline" value="${esc(h.tagline || '')}" required>
                         </div>
                     </div>
 
                     <div class="admin-field">
-                        <label>Short Card Description</label>
-                        <textarea id="pf-short-desc" rows="2" required>${esc(item.shortDesc || "")}</textarea>
+                        <label>Changing Typing Lines ("I am a ..." — one per line)</label>
+                        <textarea id="hf-typing" rows="4" required>${esc((h.typingWords || []).join("\n"))}</textarea>
                     </div>
 
                     <div class="admin-field">
-                        <label>Full Case-Study Description (Modal)</label>
-                        <textarea id="pf-desc" rows="3" required>${esc(item.desc || "")}</textarea>
-                    </div>
-
-                    <div class="admin-field">
-                        <label>Key Architecture Highlights (one per line)</label>
-                        <textarea id="pf-highlights" rows="3">${esc((item.highlights || []).join("\n"))}</textarea>
-                    </div>
-
-                    <div class="admin-buttons-box">
-                        <div class="admin-panel-top" style="margin-bottom: 0.7rem;">
-                            <h3 style="font-size: 0.88rem;"><i class="fas fa-link"></i> Custom Action Buttons (Live Demo, GitHub, View Certificate, etc.)</h3>
-                            <button type="button" id="pf-add-btn" class="admin-btn admin-btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.78rem;">
-                                <i class="fas fa-plus"></i> Add Button
-                            </button>
-                        </div>
-                        <div id="pf-buttons-list"></div>
+                        <label>Hero Short Description Line</label>
+                        <textarea id="hf-desc" rows="3" required>${esc(h.description || '')}</textarea>
                     </div>
 
                     <div class="admin-form-footer">
-                        <span class="admin-hint">Apply updates the draft, then click <strong>Save &amp; Publish</strong> to go live.</span>
+                        <span class="admin-hint">Apply updates preview immediately; click <strong>Save &amp; Publish</strong> to save live.</span>
                         <button type="submit" class="admin-btn admin-btn-primary">
-                            <i class="fas fa-check"></i> Apply Project Changes
+                            <i class="fas fa-check"></i> Apply Home Changes
                         </button>
                     </div>
                 </form>
-            `;
-            renderProjectButtonsEditor();
+            </div>
+        `;
 
+        document.getElementById("home-logo-file").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const { dataUrl } = await readAndCompressImage(file, 512, 0.88);
+                document.getElementById("home-logo-src").value = dataUrl;
+                document.getElementById("home-logo-preview").src = dataUrl;
+                notify("Logo image loaded! Click 'Apply Home Changes' then 'Save & Publish'.", true);
+            } catch (err) {
+                notify(err.message, false);
+            }
+        });
+
+        document.getElementById("home-logo-reset").addEventListener("click", () => {
+            document.getElementById("home-logo-src").value = "J.png";
+            document.getElementById("home-logo-preview").src = "J.png";
+        });
+
+        document.getElementById("admin-home-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            draftData.home = {
+                logoSrc: document.getElementById("home-logo-src").value.trim() || "J.png",
+                availability: document.getElementById("hf-availability").value.trim(),
+                tagline: document.getElementById("hf-tagline").value.trim(),
+                typingWords: document.getElementById("hf-typing").value.split("\n").map((s) => s.trim()).filter(Boolean),
+                description: document.getElementById("hf-desc").value.trim()
+            };
+            store.setLocalData(draftData);
+            markDirty();
+            notify("Home section updated in preview!", true);
+        });
+    }
+
+    // ======================================================================
+    // TAB 2: ABOUT ME BIO + TECHNICAL SKILLS EDITOR
+    // ======================================================================
+    function renderAboutSkillsTab() {
+        const bio = (draftData.about && draftData.about.bio) || "";
+        const skills = draftData.skills || [];
+        if (selectedIndex.skills >= skills.length) selectedIndex.skills = Math.max(0, skills.length - 1);
+        const cur = skills[selectedIndex.skills];
+
+        tabBodyEl.innerHTML = `
+            <div class="admin-editor-panel" style="margin-bottom: 1rem;">
+                <form id="admin-about-bio-form">
+                    <div class="admin-field" style="margin-bottom: 0.65rem;">
+                        <label>About Me Bio Paragraph</label>
+                        <textarea id="af-bio" rows="3" required>${esc(bio)}</textarea>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button type="submit" class="admin-btn admin-btn-primary" style="padding:0.45rem 1rem; font-size:0.82rem;">
+                            <i class="fas fa-check"></i> Apply About Me Bio
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-workspace">
+                <div class="admin-list-panel">
+                    <div class="admin-panel-top">
+                        <h3>Technical Skills</h3>
+                        <button type="button" id="add-skill-btn" class="admin-btn admin-btn-primary" style="padding:0.4rem 0.85rem; font-size:0.78rem;">
+                            <i class="fas fa-plus"></i> Add Skill
+                        </button>
+                    </div>
+                    <div class="admin-item-list" id="skills-admin-list">
+                        ${skills.map((s, idx) => `
+                            <div class="admin-item-row ${idx === selectedIndex.skills ? 'selected' : ''}" data-sel-skill="${idx}">
+                                <div class="admin-item-info">
+                                    <div class="admin-item-title">${esc(s.name)}</div>
+                                    <div class="admin-item-sub">${esc(s.group)}${s.level ? ' • ' + esc(s.level) : ''}</div>
+                                </div>
+                                <div class="admin-item-actions">
+                                    <button type="button" class="admin-icon-btn" data-up-skill="${idx}" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+                                    <button type="button" class="admin-icon-btn" data-dn-skill="${idx}" ${idx === skills.length - 1 ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>
+                                    <button type="button" class="admin-icon-btn danger" data-del-skill="${idx}"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div class="admin-editor-panel">
+                    ${cur ? `
+                    <form id="admin-skill-form">
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>Skill Name</label>
+                                <input type="text" id="sf-name" value="${esc(cur.name)}" required>
+                            </div>
+                            <div class="admin-field">
+                                <label>Category</label>
+                                <select id="sf-group">
+                                    <option value="code" ${cur.group === 'code' ? 'selected' : ''}>Frontend &amp; Languages</option>
+                                    <option value="design" ${cur.group === 'design' ? 'selected' : ''}>UI/UX &amp; Creative</option>
+                                    <option value="tools" ${cur.group === 'tools' ? 'selected' : ''}>AI, Mobile &amp; Tools</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>Font Awesome Icon Class</label>
+                                <input type="text" id="sf-icon" value="${esc(cur.icon || 'fas fa-code')}">
+                            </div>
+                            <div class="admin-field">
+                                <label>Optional Badge (e.g. Core, Pro)</label>
+                                <input type="text" id="sf-level" value="${esc(cur.level || '')}">
+                            </div>
+                        </div>
+                        <div class="admin-form-footer">
+                            <span class="admin-hint">Example icons: <code>fab fa-react</code>, <code>fas fa-database</code></span>
+                            <button type="submit" class="admin-btn admin-btn-primary"><i class="fas fa-check"></i> Apply Skill</button>
+                        </div>
+                    </form>` : `<p class="admin-hint">Click Add Skill to create one.</p>`}
+                </div>
+            </div>
+        `;
+
+        document.getElementById("admin-about-bio-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            draftData.about = { bio: document.getElementById("af-bio").value.trim() };
+            store.setLocalData(draftData);
+            markDirty();
+            notify("About Me bio updated in preview!", true);
+        });
+
+        document.getElementById("add-skill-btn").addEventListener("click", () => {
+            draftData.skills.push({ id: `sk-${Date.now()}`, name: "New Skill", group: "code", icon: "fas fa-code", level: "" });
+            selectedIndex.skills = draftData.skills.length - 1;
+            markDirty();
+            renderDashboard();
+        });
+
+        bindListCrud("skill", draftData.skills, "skills");
+
+        const sf = document.getElementById("admin-skill-form");
+        if (sf && cur) {
+            sf.addEventListener("submit", (e) => {
+                e.preventDefault();
+                draftData.skills[selectedIndex.skills] = {
+                    id: cur.id || `sk-${Date.now()}`,
+                    name: document.getElementById("sf-name").value.trim(),
+                    group: document.getElementById("sf-group").value,
+                    icon: document.getElementById("sf-icon").value.trim() || "fas fa-code",
+                    level: document.getElementById("sf-level").value.trim()
+                };
+                store.setLocalData(draftData);
+                markDirty();
+                renderDashboard();
+                notify("Skill updated in preview!", true);
+            });
+        }
+    }
+
+    // ======================================================================
+    // TAB 3: PROFESSIONAL JOURNEY EDITOR (Add M.Tech, Edit B.Tech, Cert Uploads)
+    // ======================================================================
+    function renderJourneyTab() {
+        const list = draftData.journey || [];
+        if (selectedIndex.journey >= list.length) selectedIndex.journey = Math.max(0, list.length - 1);
+        const cur = list[selectedIndex.journey];
+        currentJourneyButtons = cur ? store.deepClone(cur.buttons || []) : [];
+
+        tabBodyEl.innerHTML = `
+            <div class="admin-workspace">
+                <div class="admin-list-panel">
+                    <div class="admin-panel-top">
+                        <h3>Journey Milestones</h3>
+                        <button type="button" id="add-journey-btn" class="admin-btn admin-btn-primary" style="padding:0.4rem 0.85rem; font-size:0.78rem;">
+                            <i class="fas fa-plus"></i> Add Milestone
+                        </button>
+                    </div>
+                    <div class="admin-item-list">
+                        ${list.map((j, idx) => `
+                            <div class="admin-item-row ${idx === selectedIndex.journey ? 'selected' : ''}" data-sel-journey="${idx}">
+                                <div class="admin-item-info">
+                                    <div class="admin-item-title">${esc(j.title)}</div>
+                                    <div class="admin-item-sub">${esc(j.date)} • ${esc(j.org)}</div>
+                                </div>
+                                <div class="admin-item-actions">
+                                    <button type="button" class="admin-icon-btn" data-up-journey="${idx}" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+                                    <button type="button" class="admin-icon-btn" data-dn-journey="${idx}" ${idx === list.length - 1 ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>
+                                    <button type="button" class="admin-icon-btn danger" data-del-journey="${idx}"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div class="admin-editor-panel">
+                    ${cur ? `
+                    <form id="admin-journey-form">
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>Title (e.g. M.Tech / B.Tech / Internship)</label>
+                                <input type="text" id="jf-title" value="${esc(cur.title || '')}" required>
+                            </div>
+                            <div class="admin-field">
+                                <label>Duration / Date</label>
+                                <input type="text" id="jf-date" value="${esc(cur.date || '')}" placeholder="2023 - 2027" required>
+                            </div>
+                        </div>
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>College / Company Name</label>
+                                <input type="text" id="jf-org" value="${esc(cur.org || '')}" required>
+                            </div>
+                            <div class="admin-field">
+                                <label>Timeline Icon Class</label>
+                                <input type="text" id="jf-icon" value="${esc(cur.icon || 'fas fa-graduation-cap')}" placeholder="fas fa-graduation-cap">
+                            </div>
+                        </div>
+                        <div class="admin-field">
+                            <label>Description / Details</label>
+                            <textarea id="jf-details" rows="3" required>${esc(cur.details || '')}</textarea>
+                        </div>
+
+                        <div class="admin-buttons-box">
+                            <div class="admin-panel-top" style="margin-bottom:0.65rem;">
+                                <h3 style="font-size:0.86rem;"><i class="fas fa-certificate"></i> Attached Certificates / LORs (Direct Upload Supported)</h3>
+                                <button type="button" id="jf-add-cert-btn" class="admin-btn admin-btn-secondary" style="padding:0.35rem 0.78rem; font-size:0.76rem;">
+                                    <i class="fas fa-plus"></i> Add Certificate Button
+                                </button>
+                            </div>
+                            <div id="jf-buttons-list"></div>
+                        </div>
+
+                        <div class="admin-form-footer">
+                            <span class="admin-hint">Uploaded images are compressed &amp; stored in Firebase so visitors see them immediately.</span>
+                            <button type="submit" class="admin-btn admin-btn-primary"><i class="fas fa-check"></i> Apply Milestone</button>
+                        </div>
+                    </form>` : `<p class="admin-hint">Click Add Milestone to add M.Tech, B.Tech, or a new internship.</p>`}
+                </div>
+            </div>
+        `;
+
+        document.getElementById("add-journey-btn").addEventListener("click", () => {
+            draftData.journey.unshift({
+                id: `jr-${Date.now()}`,
+                date: "2027 - Present",
+                title: "New Milestone (e.g. M.Tech / Internship)",
+                org: "Institution / Company",
+                details: "Describe your coursework, specialization, or key contributions.",
+                icon: "fas fa-graduation-cap",
+                buttons: []
+            });
+            selectedIndex.journey = 0;
+            markDirty();
+            renderDashboard();
+        });
+
+        bindListCrud("journey", draftData.journey, "journey");
+
+        if (cur) {
+            renderJourneyButtonsEditor();
+            document.getElementById("jf-add-cert-btn").addEventListener("click", () => {
+                syncJourneyButtonsFromDom();
+                currentJourneyButtons.push({ label: "View Certificate", certSrc: "", icon: "fas fa-certificate" });
+                renderJourneyButtonsEditor();
+            });
+
+            document.getElementById("admin-journey-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                syncJourneyButtonsFromDom();
+                draftData.journey[selectedIndex.journey] = {
+                    id: cur.id || `jr-${Date.now()}`,
+                    title: document.getElementById("jf-title").value.trim(),
+                    date: document.getElementById("jf-date").value.trim(),
+                    org: document.getElementById("jf-org").value.trim(),
+                    icon: document.getElementById("jf-icon").value.trim() || "fas fa-briefcase",
+                    details: document.getElementById("jf-details").value.trim(),
+                    buttons: currentJourneyButtons.filter((b) => b.label && b.certSrc)
+                };
+                store.setLocalData(draftData);
+                markDirty();
+                renderDashboard();
+                notify("Journey milestone updated in preview!", true);
+            });
+        }
+    }
+
+    function syncJourneyButtonsFromDom() {
+        const rows = document.querySelectorAll(".journey-cert-row");
+        currentJourneyButtons = Array.from(rows).map((row) => ({
+            label: row.querySelector("[data-jf='label']").value.trim(),
+            icon: row.querySelector("[data-jf='icon']").value.trim() || "fas fa-certificate",
+            certSrc: row.querySelector("[data-jf='certSrc']").value.trim()
+        }));
+    }
+
+    function renderJourneyButtonsEditor() {
+        const box = document.getElementById("jf-buttons-list");
+        if (!box) return;
+        if (!currentJourneyButtons.length) {
+            box.innerHTML = `<p class="admin-hint">No certificates attached to this milestone yet.</p>`;
+            return;
+        }
+        box.innerHTML = currentJourneyButtons.map((b, i) => `
+            <div class="admin-btn-row-card journey-cert-row">
+                <div class="admin-btn-row-top">
+                    <span>Certificate Button #${i + 1}</span>
+                    <button type="button" class="admin-icon-btn danger" data-rm-jbtn="${i}"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="admin-grid-2">
+                    <div class="admin-field" style="margin-bottom:0.45rem;">
+                        <label>Button Label</label>
+                        <input type="text" data-jf="label" value="${esc(b.label || 'View Certificate')}">
+                    </div>
+                    <div class="admin-field" style="margin-bottom:0.45rem;">
+                        <label>Icon Class</label>
+                        <input type="text" data-jf="icon" value="${esc(b.icon || 'fas fa-certificate')}">
+                    </div>
+                </div>
+                <div class="admin-grid-2">
+                    <div class="admin-field" style="margin-bottom:0;">
+                        <label>Upload Image from PC</label>
+                        <input type="file" accept="image/*" data-jf-upload="${i}">
+                    </div>
+                    <div class="admin-field" style="margin-bottom:0;">
+                        <label>Image Path / Data URL</label>
+                        <input type="text" data-jf="certSrc" value="${esc(b.certSrc || '')}" placeholder="JCCodeAlpha.png or uploaded">
+                    </div>
+                </div>
+            </div>
+        `).join("");
+
+        box.querySelectorAll("[data-rm-jbtn]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                syncJourneyButtonsFromDom();
+                currentJourneyButtons.splice(Number(btn.getAttribute("data-rm-jbtn")), 1);
+                renderJourneyButtonsEditor();
+            });
+        });
+
+        box.querySelectorAll("[data-jf-upload]").forEach((inp) => {
+            inp.addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const row = inp.closest(".journey-cert-row");
+                try {
+                    const { dataUrl } = await readAndCompressImage(file, 1100, 0.8);
+                    row.querySelector("[data-jf='certSrc']").value = dataUrl;
+                    notify(`Uploaded "${file.name}"! Click 'Apply Milestone' then 'Save & Publish'.`, true);
+                } catch (err) {
+                    notify(err.message, false);
+                }
+            });
+        });
+    }
+
+    // ======================================================================
+    // TAB 4: CERTIFICATES EDITOR (With Direct PC Image Upload)
+    // ======================================================================
+    function renderCertificatesTab() {
+        const list = draftData.certificates || [];
+        if (selectedIndex.certificates >= list.length) selectedIndex.certificates = Math.max(0, list.length - 1);
+        const cur = list[selectedIndex.certificates];
+
+        tabBodyEl.innerHTML = `
+            <div class="admin-workspace">
+                <div class="admin-list-panel">
+                    <div class="admin-panel-top">
+                        <h3>Certificates</h3>
+                        <button type="button" id="add-cert-btn" class="admin-btn admin-btn-primary" style="padding:0.4rem 0.85rem; font-size:0.78rem;">
+                            <i class="fas fa-plus"></i> Add Cert
+                        </button>
+                    </div>
+                    <div class="admin-item-list">
+                        ${list.map((c, idx) => `
+                            <div class="admin-item-row ${idx === selectedIndex.certificates ? 'selected' : ''}" data-sel-cert="${idx}">
+                                <div class="admin-item-info">
+                                    <div class="admin-item-title">${esc(c.title)}</div>
+                                    <div class="admin-item-sub">${esc(c.org || c.date)}</div>
+                                </div>
+                                <div class="admin-item-actions">
+                                    <button type="button" class="admin-icon-btn" data-up-cert="${idx}" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+                                    <button type="button" class="admin-icon-btn" data-dn-cert="${idx}" ${idx === list.length - 1 ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>
+                                    <button type="button" class="admin-icon-btn danger" data-del-cert="${idx}"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div class="admin-editor-panel">
+                    ${cur ? `
+                    <form id="admin-cert-form">
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>Certificate Title</label>
+                                <input type="text" id="cf-title" value="${esc(cur.title || '')}" required>
+                            </div>
+                            <div class="admin-field">
+                                <label>Track / Date</label>
+                                <input type="text" id="cf-date" value="${esc(cur.date || '')}">
+                            </div>
+                        </div>
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>Issuing Organization</label>
+                                <input type="text" id="cf-org" value="${esc(cur.org || '')}" required>
+                            </div>
+                            <div class="admin-field">
+                                <label>Font Awesome Icon</label>
+                                <input type="text" id="cf-icon" value="${esc(cur.icon || 'fas fa-certificate')}">
+                            </div>
+                        </div>
+                        <div class="admin-field">
+                            <label>Description</label>
+                            <textarea id="cf-desc" rows="2" required>${esc(cur.desc || '')}</textarea>
+                        </div>
+
+                        <div class="admin-upload-row">
+                            <img id="cf-img-preview" src="${esc(cur.certSrc || '')}" alt="Certificate Preview" class="admin-img-thumb" onerror="this.style.opacity='0.25'">
+                            <div style="flex:1; min-width:200px;">
+                                <div class="admin-field" style="margin-bottom:0.45rem;">
+                                    <label>Upload Certificate Image from PC</label>
+                                    <input type="file" id="cf-file-upload" accept="image/*">
+                                </div>
+                                <div class="admin-grid-2">
+                                    <div class="admin-field" style="margin-bottom:0;">
+                                        <label>Button Label</label>
+                                        <input type="text" id="cf-btn-label" value="${esc(cur.buttonLabel || 'View Certificate')}">
+                                    </div>
+                                    <div class="admin-field" style="margin-bottom:0;">
+                                        <label>Image Path / Uploaded Data</label>
+                                        <input type="text" id="cf-src" value="${esc(cur.certSrc || '')}" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-footer">
+                            <span class="admin-hint">Uploaded certificate images are saved live to Firebase automatically.</span>
+                            <button type="submit" class="admin-btn admin-btn-primary"><i class="fas fa-check"></i> Apply Certificate</button>
+                        </div>
+                    </form>` : `<p class="admin-hint">Click Add Cert to create a certificate card.</p>`}
+                </div>
+            </div>
+        `;
+
+        document.getElementById("add-cert-btn").addEventListener("click", () => {
+            draftData.certificates.unshift({
+                id: `cert-${Date.now()}`,
+                date: "2026",
+                title: "New Certification",
+                icon: "fas fa-award",
+                org: "Issuing Organization",
+                desc: "Brief summary of the credential earned.",
+                buttonLabel: "View Certificate",
+                certSrc: ""
+            });
+            selectedIndex.certificates = 0;
+            markDirty();
+            renderDashboard();
+        });
+
+        bindListCrud("cert", draftData.certificates, "certificates");
+
+        if (cur) {
+            document.getElementById("cf-file-upload").addEventListener("change", async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    const { dataUrl } = await readAndCompressImage(file, 1100, 0.8);
+                    document.getElementById("cf-src").value = dataUrl;
+                    const prev = document.getElementById("cf-img-preview");
+                    prev.src = dataUrl;
+                    prev.style.opacity = "1";
+                    notify(`Uploaded "${file.name}"! Click 'Apply Certificate' then 'Save & Publish'.`, true);
+                } catch (err) {
+                    notify(err.message, false);
+                }
+            });
+
+            document.getElementById("admin-cert-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                draftData.certificates[selectedIndex.certificates] = {
+                    id: cur.id || `cert-${Date.now()}`,
+                    title: document.getElementById("cf-title").value.trim(),
+                    date: document.getElementById("cf-date").value.trim(),
+                    org: document.getElementById("cf-org").value.trim(),
+                    icon: document.getElementById("cf-icon").value.trim() || "fas fa-certificate",
+                    desc: document.getElementById("cf-desc").value.trim(),
+                    buttonLabel: document.getElementById("cf-btn-label").value.trim() || "View Certificate",
+                    certSrc: document.getElementById("cf-src").value.trim()
+                };
+                store.setLocalData(draftData);
+                markDirty();
+                renderDashboard();
+                notify("Certificate updated in preview!", true);
+            });
+        }
+    }
+
+    // ======================================================================
+    // TAB 5: PROJECTS EDITOR + CUSTOM CATEGORY CREATOR
+    // ======================================================================
+    function renderProjectsTab() {
+        const list = draftData.projects || [];
+        const cats = draftData.projectCategories || [
+            { id: "uiux", label: "UI/UX & Figma", icon: "fab fa-figma" },
+            { id: "web", label: "Web Dev", icon: "fas fa-code" },
+            { id: "ai", label: "AI & Android", icon: "fas fa-microchip" }
+        ];
+        if (selectedIndex.projects >= list.length) selectedIndex.projects = Math.max(0, list.length - 1);
+        const cur = list[selectedIndex.projects];
+        currentProjectButtons = cur ? store.deepClone(cur.buttons || []) : [];
+
+        tabBodyEl.innerHTML = `
+            <!-- Custom Category Manager Bar -->
+            <div class="admin-editor-panel" style="margin-bottom: 1rem;">
+                <div class="admin-panel-top" style="margin-bottom:0.55rem;">
+                    <h3><i class="fas fa-tags"></i> Project Filter Categories (Add Custom Categories)</h3>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.7rem;">
+                    ${cats.map((c, ci) => `
+                        <span class="admin-cat-chip">
+                            <i class="${esc(c.icon || 'fas fa-folder')}"></i> ${esc(c.label)}
+                            ${cats.length > 1 ? `<button type="button" data-del-cat="${ci}" title="Remove category">&times;</button>` : ''}
+                        </span>
+                    `).join("")}
+                </div>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <input type="text" id="new-cat-label" placeholder="New Category Name (e.g. Flutter Apps)" style="flex:1; min-width:180px; padding:0.5rem 0.8rem; border-radius:10px; border:1.5px solid var(--card-border); background:var(--input-bg); color:var(--text-primary); font-size:0.85rem;">
+                    <input type="text" id="new-cat-icon" value="fas fa-folder" placeholder="Icon (e.g. fas fa-mobile-alt)" style="width:185px; padding:0.5rem 0.8rem; border-radius:10px; border:1.5px solid var(--card-border); background:var(--input-bg); color:var(--text-primary); font-size:0.85rem;">
+                    <button type="button" id="add-cat-btn" class="admin-btn admin-btn-secondary" style="padding:0.48rem 0.95rem; font-size:0.82rem;">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+            </div>
+
+            <div class="admin-workspace">
+                <div class="admin-list-panel">
+                    <div class="admin-panel-top">
+                        <h3>Projects</h3>
+                        <button type="button" id="add-proj-btn" class="admin-btn admin-btn-primary" style="padding:0.4rem 0.85rem; font-size:0.78rem;">
+                            <i class="fas fa-plus"></i> Add Project
+                        </button>
+                    </div>
+                    <div class="admin-item-list">
+                        ${list.map((p, idx) => `
+                            <div class="admin-item-row ${idx === selectedIndex.projects ? 'selected' : ''}" data-sel-proj="${idx}">
+                                <div class="admin-item-info">
+                                    <div class="admin-item-title">${esc(p.cardTitle || p.title)}</div>
+                                    <div class="admin-item-sub">${esc((p.category || '').toUpperCase())} • ${(p.buttons || []).length} btn(s)</div>
+                                </div>
+                                <div class="admin-item-actions">
+                                    <button type="button" class="admin-icon-btn" data-up-proj="${idx}" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+                                    <button type="button" class="admin-icon-btn" data-dn-proj="${idx}" ${idx === list.length - 1 ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>
+                                    <button type="button" class="admin-icon-btn danger" data-del-proj="${idx}"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+
+                <div class="admin-editor-panel">
+                    ${cur ? `
+                    <form id="admin-project-form">
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>Card Title</label>
+                                <input type="text" id="pf-card-title" value="${esc(cur.cardTitle || cur.title)}" required>
+                            </div>
+                            <div class="admin-field">
+                                <label>Full Modal Title</label>
+                                <input type="text" id="pf-title" value="${esc(cur.title)}" required>
+                            </div>
+                        </div>
+
+                        <div class="admin-grid-3">
+                            <div class="admin-field">
+                                <label>Filter Category</label>
+                                <select id="pf-category">
+                                    ${cats.map((c) => `<option value="${esc(c.id)}" ${cur.category === c.id ? 'selected' : ''}>${esc(c.label)}</option>`).join("")}
+                                </select>
+                            </div>
+                            <div class="admin-field">
+                                <label>Card Badge</label>
+                                <input type="text" id="pf-badge" value="${esc(cur.badge || '')}">
+                            </div>
+                            <div class="admin-field">
+                                <label>Font Awesome Icon</label>
+                                <input type="text" id="pf-icon" value="${esc(cur.icon || 'fas fa-cube')}">
+                            </div>
+                        </div>
+
+                        <div class="admin-grid-2">
+                            <div class="admin-field">
+                                <label>Modal Subtitle / Year</label>
+                                <input type="text" id="pf-cat-label" value="${esc(cur.categoryLabel || '')}">
+                            </div>
+                            <div class="admin-field">
+                                <label>Tech Tags (comma-separated)</label>
+                                <input type="text" id="pf-tags" value="${esc((cur.tags || []).join(', '))}">
+                            </div>
+                        </div>
+
+                        <div class="admin-field">
+                            <label>Short Card Description</label>
+                            <textarea id="pf-short-desc" rows="2" required>${esc(cur.shortDesc || '')}</textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label>Full Case-Study Description</label>
+                            <textarea id="pf-desc" rows="3" required>${esc(cur.desc || '')}</textarea>
+                        </div>
+
+                        <div class="admin-field">
+                            <label>Key Highlights (one per line)</label>
+                            <textarea id="pf-highlights" rows="3">${esc((cur.highlights || []).join('\n'))}</textarea>
+                        </div>
+
+                        <div class="admin-buttons-box">
+                            <div class="admin-panel-top" style="margin-bottom:0.65rem;">
+                                <h3 style="font-size:0.86rem;"><i class="fas fa-link"></i> Custom Action Buttons</h3>
+                                <button type="button" id="pf-add-btn" class="admin-btn admin-btn-secondary" style="padding:0.35rem 0.78rem; font-size:0.76rem;">
+                                    <i class="fas fa-plus"></i> Add Button
+                                </button>
+                            </div>
+                            <div id="pf-buttons-list"></div>
+                        </div>
+
+                        <div class="admin-form-footer">
+                            <span class="admin-hint">Apply updates preview; click <strong>Save &amp; Publish</strong> to go live.</span>
+                            <button type="submit" class="admin-btn admin-btn-primary"><i class="fas fa-check"></i> Apply Project</button>
+                        </div>
+                    </form>` : `<p class="admin-hint">Click Add Project to create one.</p>`}
+                </div>
+            </div>
+        `;
+
+        // Category Add / Delete
+        document.getElementById("add-cat-btn").addEventListener("click", () => {
+            const label = document.getElementById("new-cat-label").value.trim();
+            const icon = document.getElementById("new-cat-icon").value.trim() || "fas fa-folder";
+            if (!label) { notify("Enter a category name first.", false); return; }
+            const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `cat-${Date.now()}`;
+            if (!draftData.projectCategories) draftData.projectCategories = cats;
+            if (draftData.projectCategories.some((c) => c.id === slug)) {
+                notify("That category already exists.", false);
+                return;
+            }
+            draftData.projectCategories.push({ id: slug, label, icon });
+            store.setLocalData(draftData);
+            markDirty();
+            renderDashboard();
+            notify(`Added custom category "${label}"!`, true);
+        });
+
+        tabBodyEl.querySelectorAll("[data-del-cat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const ci = Number(btn.getAttribute("data-del-cat"));
+                draftData.projectCategories.splice(ci, 1);
+                store.setLocalData(draftData);
+                markDirty();
+                renderDashboard();
+            });
+        });
+
+        document.getElementById("add-proj-btn").addEventListener("click", () => {
+            const defaultCat = (draftData.projectCategories && draftData.projectCategories[0]?.id) || "web";
+            draftData.projects.unshift({
+                id: `proj-${Date.now()}`,
+                title: "New Project Title",
+                cardTitle: "New Project",
+                category: defaultCat,
+                categoryLabel: "Featured Project • 2026",
+                badge: "Featured",
+                icon: "fas fa-rocket",
+                shortDesc: "Short summary shown on the project card.",
+                desc: "Full description shown inside the project case-study modal.",
+                tags: ["HTML5", "CSS3", "JavaScript"],
+                highlights: ["Key highlight or architectural detail."],
+                buttons: [
+                    { label: "Live Demo", url: "https://", icon: "fas fa-external-link-alt", style: "emerald", actionType: "link" }
+                ]
+            });
+            selectedIndex.projects = 0;
+            markDirty();
+            renderDashboard();
+        });
+
+        bindListCrud("proj", draftData.projects, "projects");
+
+        if (cur) {
+            renderProjectButtonsEditor();
             document.getElementById("pf-add-btn").addEventListener("click", () => {
                 syncProjectButtonsFromDom();
-                currentProjectButtons.push({
-                    label: "Live Demo",
-                    url: "https://",
-                    icon: "fas fa-external-link-alt",
-                    style: "emerald",
-                    actionType: "link"
-                });
+                currentProjectButtons.push({ label: "Live Demo", url: "https://", icon: "fas fa-external-link-alt", style: "emerald", actionType: "link" });
                 renderProjectButtonsEditor();
             });
 
             document.getElementById("admin-project-form").addEventListener("submit", (e) => {
                 e.preventDefault();
                 syncProjectButtonsFromDom();
-                const updated = {
-                    id: item.id || `proj-${Date.now()}`,
+                draftData.projects[selectedIndex.projects] = {
+                    id: cur.id || `proj-${Date.now()}`,
                     cardTitle: document.getElementById("pf-card-title").value.trim(),
                     title: document.getElementById("pf-title").value.trim(),
                     category: document.getElementById("pf-category").value,
@@ -584,136 +1151,16 @@
                     highlights: document.getElementById("pf-highlights").value.split("\n").map((h) => h.trim()).filter(Boolean),
                     buttons: currentProjectButtons.filter((b) => b.label && b.url)
                 };
-                draftData.projects[idx] = updated;
                 store.setLocalData(draftData);
                 markDirty();
                 renderDashboard();
-                notify("Project updated in preview. Click 'Save & Publish' to save to Firebase.", true);
-            });
-            return;
-        }
-
-        if (activeTab === "skills") {
-            editorPanelEl.innerHTML = `
-                <form id="admin-skill-form">
-                    <div class="admin-grid-2">
-                        <div class="admin-field">
-                            <label>Skill Name</label>
-                            <input type="text" id="sf-name" value="${esc(item.name)}" required>
-                        </div>
-                        <div class="admin-field">
-                            <label>Category</label>
-                            <select id="sf-group">
-                                <option value="code" ${item.group === "code" ? "selected" : ""}>Frontend &amp; Languages</option>
-                                <option value="design" ${item.group === "design" ? "selected" : ""}>UI/UX &amp; Creative</option>
-                                <option value="tools" ${item.group === "tools" ? "selected" : ""}>AI, Mobile &amp; Tools</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="admin-grid-2">
-                        <div class="admin-field">
-                            <label>Font Awesome Icon Class</label>
-                            <input type="text" id="sf-icon" value="${esc(item.icon || "fas fa-code")}" placeholder="fab fa-react">
-                        </div>
-                        <div class="admin-field">
-                            <label>Optional Level Badge</label>
-                            <input type="text" id="sf-level" value="${esc(item.level || "")}" placeholder="e.g. Core, Pro, ES6+ (leave blank for none)">
-                        </div>
-                    </div>
-                    <div class="admin-form-footer">
-                        <span class="admin-hint">Example icons: <code>fab fa-react</code>, <code>fab fa-figma</code>, <code>fas fa-database</code></span>
-                        <button type="submit" class="admin-btn admin-btn-primary">
-                            <i class="fas fa-check"></i> Apply Skill Changes
-                        </button>
-                    </div>
-                </form>
-            `;
-
-            document.getElementById("admin-skill-form").addEventListener("submit", (e) => {
-                e.preventDefault();
-                draftData.skills[idx] = {
-                    id: item.id || `sk-${Date.now()}`,
-                    name: document.getElementById("sf-name").value.trim(),
-                    group: document.getElementById("sf-group").value,
-                    icon: document.getElementById("sf-icon").value.trim() || "fas fa-code",
-                    level: document.getElementById("sf-level").value.trim()
-                };
-                store.setLocalData(draftData);
-                markDirty();
-                renderDashboard();
-                notify("Skill updated in preview. Click 'Save & Publish' to save to Firebase.", true);
-            });
-            return;
-        }
-
-        if (activeTab === "certificates") {
-            editorPanelEl.innerHTML = `
-                <form id="admin-cert-form">
-                    <div class="admin-grid-2">
-                        <div class="admin-field">
-                            <label>Certificate Title</label>
-                            <input type="text" id="cf-title" value="${esc(item.title)}" required>
-                        </div>
-                        <div class="admin-field">
-                            <label>Track / Date Label</label>
-                            <input type="text" id="cf-date" value="${esc(item.date || "")}" placeholder="SWAYAM NPTEL | 2026">
-                        </div>
-                    </div>
-                    <div class="admin-grid-2">
-                        <div class="admin-field">
-                            <label>Issuing Organization</label>
-                            <input type="text" id="cf-org" value="${esc(item.org || "")}" required>
-                        </div>
-                        <div class="admin-field">
-                            <label>Font Awesome Icon</label>
-                            <input type="text" id="cf-icon" value="${esc(item.icon || "fas fa-certificate")}">
-                        </div>
-                    </div>
-                    <div class="admin-field">
-                        <label>Description</label>
-                        <textarea id="cf-desc" rows="3" required>${esc(item.desc || "")}</textarea>
-                    </div>
-                    <div class="admin-grid-2">
-                        <div class="admin-field">
-                            <label>Button Label</label>
-                            <input type="text" id="cf-btn-label" value="${esc(item.buttonLabel || "View Certificate")}" placeholder="View Certificate">
-                        </div>
-                        <div class="admin-field">
-                            <label>Certificate Image File or URL</label>
-                            <input type="text" id="cf-src" value="${esc(item.certSrc || "")}" placeholder="KWG.png or https://.../cert.png" required>
-                        </div>
-                    </div>
-                    <div class="admin-form-footer">
-                        <span class="admin-hint">Use a repo filename (e.g. <code>KWG.png</code>) or any public image URL.</span>
-                        <button type="submit" class="admin-btn admin-btn-primary">
-                            <i class="fas fa-check"></i> Apply Certificate Changes
-                        </button>
-                    </div>
-                </form>
-            `;
-
-            document.getElementById("admin-cert-form").addEventListener("submit", (e) => {
-                e.preventDefault();
-                draftData.certificates[idx] = {
-                    id: item.id || `cert-${Date.now()}`,
-                    title: document.getElementById("cf-title").value.trim(),
-                    date: document.getElementById("cf-date").value.trim(),
-                    org: document.getElementById("cf-org").value.trim(),
-                    icon: document.getElementById("cf-icon").value.trim() || "fas fa-certificate",
-                    desc: document.getElementById("cf-desc").value.trim(),
-                    buttonLabel: document.getElementById("cf-btn-label").value.trim() || "View Certificate",
-                    certSrc: document.getElementById("cf-src").value.trim()
-                };
-                store.setLocalData(draftData);
-                markDirty();
-                renderDashboard();
-                notify("Certificate updated in preview. Click 'Save & Publish' to save to Firebase.", true);
+                notify("Project updated in preview!", true);
             });
         }
     }
 
     function syncProjectButtonsFromDom() {
-        const rows = document.querySelectorAll(".admin-btn-row-card");
+        const rows = document.querySelectorAll(".proj-btn-row");
         currentProjectButtons = Array.from(rows).map((row) => ({
             label: row.querySelector("[data-bf='label']").value.trim(),
             url: row.querySelector("[data-bf='url']").value.trim(),
@@ -726,52 +1173,48 @@
     function renderProjectButtonsEditor() {
         const container = document.getElementById("pf-buttons-list");
         if (!container) return;
-
         if (!currentProjectButtons.length) {
-            container.innerHTML = `<p class="admin-hint">No action buttons yet. Click <strong>Add Button</strong> to add Live Demo, GitHub, Figma, or View Certificate buttons.</p>`;
+            container.innerHTML = `<p class="admin-hint">No action buttons yet. Click <strong>Add Button</strong> above.</p>`;
             return;
         }
-
         container.innerHTML = currentProjectButtons.map((btn, i) => `
-            <div class="admin-btn-row-card">
+            <div class="admin-btn-row-card proj-btn-row">
                 <div class="admin-btn-row-top">
                     <span>Button #${i + 1}</span>
-                    <button type="button" class="admin-icon-btn danger" data-remove-btn="${i}" title="Remove Button">
-                        <i class="fas fa-times"></i>
-                    </button>
+                    <button type="button" class="admin-icon-btn danger" data-remove-btn="${i}"><i class="fas fa-times"></i></button>
                 </div>
                 <div class="admin-grid-2">
-                    <div class="admin-field" style="margin-bottom: 0.55rem;">
+                    <div class="admin-field" style="margin-bottom:0.45rem;">
                         <label>Button Name</label>
-                        <input type="text" data-bf="label" value="${esc(btn.label || "")}" placeholder="Live Demo / View Certificate / GitHub">
+                        <input type="text" data-bf="label" value="${esc(btn.label || '')}" placeholder="Live Demo / GitHub / View Certificate">
                     </div>
-                    <div class="admin-field" style="margin-bottom: 0.55rem;">
-                        <label>Link URL / File / Image Path</label>
-                        <input type="text" data-bf="url" value="${esc(btn.url || "")}" placeholder="https://... or KWG.png or SA.pptx">
+                    <div class="admin-field" style="margin-bottom:0.45rem;">
+                        <label>URL / File / Image Path</label>
+                        <input type="text" data-bf="url" value="${esc(btn.url || '')}">
                     </div>
                 </div>
                 <div class="admin-grid-3">
-                    <div class="admin-field" style="margin-bottom: 0;">
+                    <div class="admin-field" style="margin-bottom:0;">
                         <label>Action Type</label>
                         <select data-bf="actionType">
-                            <option value="link" ${btn.actionType === "link" || !btn.actionType ? "selected" : ""}>External Link (New Tab)</option>
+                            <option value="link" ${btn.actionType === "link" || !btn.actionType ? "selected" : ""}>External Link</option>
                             <option value="download" ${btn.actionType === "download" ? "selected" : ""}>File Download</option>
-                            <option value="cert" ${btn.actionType === "cert" ? "selected" : ""}>Open Certificate Lightbox</option>
+                            <option value="cert" ${btn.actionType === "cert" ? "selected" : ""}>Certificate Lightbox</option>
                         </select>
                     </div>
-                    <div class="admin-field" style="margin-bottom: 0;">
+                    <div class="admin-field" style="margin-bottom:0;">
                         <label>Color Style</label>
                         <select data-bf="style">
-                            <option value="git" ${btn.style === "git" ? "selected" : ""}>Forest Green (GitHub)</option>
-                            <option value="emerald" ${btn.style === "emerald" ? "selected" : ""}>Emerald (Live Demo)</option>
+                            <option value="git" ${btn.style === "git" ? "selected" : ""}>Theme Dark</option>
+                            <option value="emerald" ${btn.style === "emerald" ? "selected" : ""}>Theme Accent</option>
                             <option value="figma" ${btn.style === "figma" ? "selected" : ""}>Figma Orange</option>
-                            <option value="ppt" ${btn.style === "ppt" ? "selected" : ""}>Burnt Orange (PPT)</option>
+                            <option value="ppt" ${btn.style === "ppt" ? "selected" : ""}>Burnt Orange</option>
                             <option value="slate" ${btn.style === "slate" ? "selected" : ""}>Dark Slate</option>
                         </select>
                     </div>
-                    <div class="admin-field" style="margin-bottom: 0;">
+                    <div class="admin-field" style="margin-bottom:0;">
                         <label>Icon Class</label>
-                        <input type="text" data-bf="icon" value="${esc(btn.icon || "fas fa-external-link-alt")}" placeholder="fab fa-github">
+                        <input type="text" data-bf="icon" value="${esc(btn.icon || 'fas fa-external-link-alt')}">
                     </div>
                 </div>
             </div>
@@ -780,13 +1223,198 @@
         container.querySelectorAll("[data-remove-btn]").forEach((rmBtn) => {
             rmBtn.addEventListener("click", () => {
                 syncProjectButtonsFromDom();
-                const removeIdx = Number(rmBtn.getAttribute("data-remove-btn"));
-                currentProjectButtons.splice(removeIdx, 1);
+                currentProjectButtons.splice(Number(rmBtn.getAttribute("data-remove-btn")), 1);
                 renderProjectButtonsEditor();
             });
         });
     }
 
-    // --- 6. Load Live Data from Firestore on Page Load ---
+    // ======================================================================
+    // TAB 6: RESUME EDITOR (FILE RESUME TOGGLE + BUILT-IN A4 RESUME EDITOR)
+    // ======================================================================
+    function renderResumeTab() {
+        const r = draftData.resume || {};
+        tabBodyEl.innerHTML = `
+            <div class="admin-editor-panel">
+                <!-- File Resume Toggle & Upload Box -->
+                <div class="admin-buttons-box" style="margin-bottom: 1.15rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+                        <div>
+                            <h3 style="font-size:0.95rem; margin-bottom:0.2rem;"><i class="fas fa-file-arrow-up"></i> File Resume Mode</h3>
+                            <p class="admin-hint" style="margin:0;">Turn <strong>ON</strong> to show your uploaded PDF/Image resume. Turn <strong>OFF</strong> to show the built-in interactive A4 resume below.</p>
+                        </div>
+                        <label class="admin-switch">
+                            <input type="checkbox" id="rf-use-file" ${r.useFileResume ? 'checked' : ''}>
+                            <span class="admin-switch-slider"></span>
+                            <span class="admin-switch-label">${r.useFileResume ? 'File Resume: ON' : 'Built-in Resume: ON'}</span>
+                        </label>
+                    </div>
+
+                    <div class="admin-grid-2">
+                        <div class="admin-field" style="margin-bottom:0;">
+                            <label>Attach Resume File from Device (PDF / PNG / JPG)</label>
+                            <input type="file" id="rf-file-input" accept="application/pdf,image/*">
+                        </div>
+                        <div class="admin-field" style="margin-bottom:0;">
+                            <label>Attached File Name / Repo Path</label>
+                            <input type="text" id="rf-file-name" value="${esc(r.fileResumeName || '')}" placeholder="No file attached yet">
+                        </div>
+                    </div>
+                    <div class="admin-field" style="margin-top:0.65rem; margin-bottom:0;">
+                        <label>Or Direct Resume File Path / URL (e.g. Resume.pdf or Google Drive Embed Link)</label>
+                        <input type="text" id="rf-file-url" value="${esc(r.fileResumeDataUrl || '')}" placeholder="Auto-filled when you upload a file, or paste a PDF path/URL">
+                    </div>
+                </div>
+
+                <!-- Built-in A4 Resume Fields -->
+                <form id="admin-resume-form">
+                    <h3 style="font-size:0.95rem; margin-bottom:0.8rem;"><i class="fas fa-pen-to-square"></i> Built-in A4 Resume Content</h3>
+                    <div class="admin-grid-2">
+                        <div class="admin-field"><label>Full Name</label><input type="text" id="rf-name" value="${esc(r.fullName || '')}"></div>
+                        <div class="admin-field"><label>Subtitle / Role</label><input type="text" id="rf-sub" value="${esc(r.subtitle || '')}"></div>
+                    </div>
+                    <div class="admin-grid-2">
+                        <div class="admin-field"><label>Location</label><input type="text" id="rf-loc" value="${esc(r.location || '')}"></div>
+                        <div class="admin-field"><label>Website</label><input type="text" id="rf-web" value="${esc(r.website || '')}"></div>
+                    </div>
+                    <div class="admin-grid-2">
+                        <div class="admin-field"><label>GitHub</label><input type="text" id="rf-git" value="${esc(r.github || '')}"></div>
+                        <div class="admin-field"><label>LinkedIn</label><input type="text" id="rf-li" value="${esc(r.linkedin || '')}"></div>
+                    </div>
+                    <div class="admin-field">
+                        <label>Professional Summary</label>
+                        <textarea id="rf-summary" rows="3">${esc(r.summary || '')}</textarea>
+                    </div>
+                    <div class="admin-grid-2">
+                        <div class="admin-field"><label>Education Title</label><input type="text" id="rf-edu-title" value="${esc(r.educationTitle || '')}"></div>
+                        <div class="admin-field"><label>Education Duration</label><input type="text" id="rf-edu-date" value="${esc(r.educationDate || '')}"></div>
+                    </div>
+                    <div class="admin-grid-2">
+                        <div class="admin-field"><label>College / University</label><input type="text" id="rf-edu-org" value="${esc(r.educationOrg || '')}"></div>
+                        <div class="admin-field"><label>CGPA / Grade Line</label><input type="text" id="rf-edu-grade" value="${esc(r.educationGrade || '')}"></div>
+                    </div>
+                    <div class="admin-grid-3">
+                        <div class="admin-field"><label>Languages</label><input type="text" id="rf-lang" value="${esc(r.languages || '')}"></div>
+                        <div class="admin-field"><label>Frontend &amp; Core</label><input type="text" id="rf-front" value="${esc(r.frontend || '')}"></div>
+                        <div class="admin-field"><label>Tools &amp; IDEs</label><input type="text" id="rf-tools" value="${esc(r.tools || '')}"></div>
+                    </div>
+                    <div class="admin-grid-2">
+                        <div class="admin-field">
+                            <label>Soft Competencies (one per line)</label>
+                            <textarea id="rf-soft" rows="4">${esc((r.softSkills || []).join('\n'))}</textarea>
+                        </div>
+                        <div class="admin-field">
+                            <label>Certifications List (one per line)</label>
+                            <textarea id="rf-certs" rows="4">${esc((r.certifications || []).join('\n'))}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="admin-form-footer">
+                        <span class="admin-hint">Apply updates preview immediately; click <strong>Save &amp; Publish</strong> to save live.</span>
+                        <button type="submit" class="admin-btn admin-btn-primary"><i class="fas fa-check"></i> Apply Resume Changes</button>
+                    </div>
+                </form>
+            </div>
+        `;
+
+        const useFileCheckbox = document.getElementById("rf-use-file");
+        const switchLabel = tabBodyEl.querySelector(".admin-switch-label");
+        useFileCheckbox.addEventListener("change", () => {
+            switchLabel.textContent = useFileCheckbox.checked ? "File Resume: ON" : "Built-in Resume: ON";
+        });
+
+        document.getElementById("rf-file-input").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const { dataUrl, fileName, mimeType } = await readResumeFile(file);
+                document.getElementById("rf-file-name").value = fileName;
+                document.getElementById("rf-file-url").value = dataUrl;
+                draftData.resume.fileResumeType = mimeType;
+                useFileCheckbox.checked = true;
+                switchLabel.textContent = "File Resume: ON";
+                notify(`Attached "${fileName}"! Click 'Apply Resume Changes' then 'Save & Publish'.`, true);
+            } catch (err) {
+                notify(err.message, false);
+            }
+        });
+
+        document.getElementById("admin-resume-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            draftData.resume = {
+                ...draftData.resume,
+                useFileResume: useFileCheckbox.checked,
+                fileResumeName: document.getElementById("rf-file-name").value.trim(),
+                fileResumeDataUrl: document.getElementById("rf-file-url").value.trim(),
+                fullName: document.getElementById("rf-name").value.trim(),
+                subtitle: document.getElementById("rf-sub").value.trim(),
+                location: document.getElementById("rf-loc").value.trim(),
+                website: document.getElementById("rf-web").value.trim(),
+                github: document.getElementById("rf-git").value.trim(),
+                linkedin: document.getElementById("rf-li").value.trim(),
+                summary: document.getElementById("rf-summary").value.trim(),
+                educationTitle: document.getElementById("rf-edu-title").value.trim(),
+                educationDate: document.getElementById("rf-edu-date").value.trim(),
+                educationOrg: document.getElementById("rf-edu-org").value.trim(),
+                educationGrade: document.getElementById("rf-edu-grade").value.trim(),
+                languages: document.getElementById("rf-lang").value.trim(),
+                frontend: document.getElementById("rf-front").value.trim(),
+                tools: document.getElementById("rf-tools").value.trim(),
+                softSkills: document.getElementById("rf-soft").value.split("\n").map((s) => s.trim()).filter(Boolean),
+                certifications: document.getElementById("rf-certs").value.split("\n").map((s) => s.trim()).filter(Boolean)
+            };
+            store.setLocalData(draftData);
+            markDirty();
+            notify("Resume updated in preview!", true);
+        });
+    }
+
+    // --- Shared List Select / Move Up / Move Down / Delete Helper ---
+    function bindListCrud(prefix, arr, stateKey) {
+        tabBodyEl.querySelectorAll(`[data-sel-${prefix}]`).forEach((row) => {
+            row.addEventListener("click", (e) => {
+                if (e.target.closest("button")) return;
+                selectedIndex[stateKey] = Number(row.getAttribute(`data-sel-${prefix}`));
+                renderDashboard();
+            });
+        });
+
+        tabBodyEl.querySelectorAll(`[data-up-${prefix}]`).forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute(`data-up-${prefix}`));
+                if (idx <= 0) return;
+                [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+                selectedIndex[stateKey] = idx - 1;
+                store.setLocalData(draftData);
+                markDirty();
+                renderDashboard();
+            });
+        });
+
+        tabBodyEl.querySelectorAll(`[data-dn-${prefix}]`).forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute(`data-dn-${prefix}`));
+                if (idx >= arr.length - 1) return;
+                [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+                selectedIndex[stateKey] = idx + 1;
+                store.setLocalData(draftData);
+                markDirty();
+                renderDashboard();
+            });
+        });
+
+        tabBodyEl.querySelectorAll(`[data-del-${prefix}]`).forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute(`data-del-${prefix}`));
+                arr.splice(idx, 1);
+                selectedIndex[stateKey] = Math.max(0, idx - 1);
+                store.setLocalData(draftData);
+                markDirty();
+                renderDashboard();
+            });
+        });
+    }
+
+    // --- Load Live Data from Firestore on Page Load ---
     store.loadFromFirestore();
 })();

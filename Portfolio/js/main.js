@@ -85,7 +85,7 @@ window.showNotification = showNotification;
     requestAnimationFrame(renderCursor);
 
     document.addEventListener('mouseover', (e) => {
-        const interactive = e.target.closest('a, button, .project-card, .modal-control-btn, .skill-tag, .cert-trigger, .filter-tab-btn, .skill-cat-btn');
+        const interactive = e.target.closest('a, button, .project-card, .modal-control-btn, .skill-tag, .cert-trigger, .filter-tab-btn, .skill-cat-btn, .theme-option-btn');
         if (interactive) {
             isHovered = true;
             cursorArrow.classList.add('expand');
@@ -94,7 +94,7 @@ window.showNotification = showNotification;
     }, { passive: true });
 
     document.addEventListener('mouseout', (e) => {
-        const interactive = e.target.closest('a, button, .project-card, .modal-control-btn, .skill-tag, .cert-trigger, .filter-tab-btn, .skill-cat-btn');
+        const interactive = e.target.closest('a, button, .project-card, .modal-control-btn, .skill-tag, .cert-trigger, .filter-tab-btn, .skill-cat-btn, .theme-option-btn');
         if (interactive) {
             isHovered = false;
             cursorArrow.classList.remove('expand');
@@ -165,40 +165,54 @@ function bindMagneticButtons() {
 }
 bindMagneticButtons();
 
-// --- 5. Typing Text Effect Sequence ---
+// --- 5. Typing Text Effect Sequence (Supports Live Home Edits) ---
 (function initTypingEffect() {
-    const typingEl = document.querySelector('.typing-text');
-    if (!typingEl) return;
+    let typingTimer = null;
 
-    const words = window.PORTFOLIO_TYPING_WORDS || ["Computer Engineer.", "UI/UX Designer.", "Frontend Developer."];
-    let wordIdx = 0;
-    let charIdx = 0;
-    let isDeleting = false;
+    function startTyping() {
+        if (typingTimer) clearTimeout(typingTimer);
+        const typingEl = document.querySelector('.typing-text');
+        if (!typingEl) return;
 
-    function tick() {
-        const currentWord = words[wordIdx];
-        if (!isDeleting) {
-            charIdx++;
-            typingEl.textContent = currentWord.substring(0, charIdx);
-            if (charIdx === currentWord.length) {
-                isDeleting = true;
-                setTimeout(tick, 1900);
-                return;
+        let wordIdx = 0;
+        let charIdx = 0;
+        let isDeleting = false;
+
+        function tick() {
+            const el = document.querySelector('.typing-text');
+            if (!el) return;
+            const words = (Array.isArray(window.PORTFOLIO_TYPING_WORDS) && window.PORTFOLIO_TYPING_WORDS.length)
+                ? window.PORTFOLIO_TYPING_WORDS
+                : ["Computer Engineer.", "UI/UX Designer.", "Frontend Developer."];
+            wordIdx = wordIdx % words.length;
+            const currentWord = words[wordIdx];
+
+            if (!isDeleting) {
+                charIdx++;
+                el.textContent = currentWord.substring(0, charIdx);
+                if (charIdx === currentWord.length) {
+                    isDeleting = true;
+                    typingTimer = setTimeout(tick, 1900);
+                    return;
+                }
+                typingTimer = setTimeout(tick, 90);
+            } else {
+                charIdx--;
+                el.textContent = currentWord.substring(0, charIdx);
+                if (charIdx === 0) {
+                    isDeleting = false;
+                    wordIdx = (wordIdx + 1) % words.length;
+                    typingTimer = setTimeout(tick, 420);
+                    return;
+                }
+                typingTimer = setTimeout(tick, 50);
             }
-            setTimeout(tick, 90);
-        } else {
-            charIdx--;
-            typingEl.textContent = currentWord.substring(0, charIdx);
-            if (charIdx === 0) {
-                isDeleting = false;
-                wordIdx = (wordIdx + 1) % words.length;
-                setTimeout(tick, 420);
-                return;
-            }
-            setTimeout(tick, 50);
         }
+        tick();
     }
-    tick();
+
+    window.restartTypingEffect = startTyping;
+    startTyping();
 })();
 
 // --- 6 & 7. Delegated Technical Stack & Project Category Filters (Live-Update Safe) ---

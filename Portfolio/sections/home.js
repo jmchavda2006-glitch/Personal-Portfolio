@@ -1,37 +1,57 @@
 // ==========================================================================
-// SECTION 1: HOME (HERO & AVAILABILITY STATUS BADGE)
+// SECTION 1: HOME (HERO, LOGO, AVAILABILITY & TYPING ROLES — DATA-DRIVEN)
 // File: sections/home.js
-// Edit this file to update your Hero title, availability badge, typing roles, or buttons.
 // ==========================================================================
 
-window.PORTFOLIO_TYPING_WORDS = [
-    "Computer Engineer.",
-    "UI/UX Designer.",
-    "Frontend Developer.",
-    "AI Agent Builder."
-];
+window.renderHomeSection = function renderHomeSection() {
+    const mount = document.getElementById('home-mount');
+    const store = window.PORTFOLIO_STORE;
+    if (!mount || !store) return;
 
-document.getElementById('home-mount').innerHTML = `
-    <header id="hero" class="hero-section">
-        <div class="hero-content reveal-on-scroll">
-            <a href="#hero" class="logo-link" title="Jigar Chavda">
-                <img src="J.png" alt="Jigar Chavda Logo" class="site-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                <div class="hero-logo-fallback" style="display: none;"><span class="gradient-text">J</span></div>
-            </a>
+    const esc = store.escapeHtml;
+    const home = store.getData().home || {};
+    const logoSrc = home.logoSrc || "J.png";
 
-            <div class="availability-pill">
-                <span class="status-pulse-dot"></span>
-                <span>Seeking for 4–6 Month Internship (Frontend / UI-UX) &bull; Starting Jan 2027</span>
+    window.PORTFOLIO_TYPING_WORDS = Array.isArray(home.typingWords) && home.typingWords.length
+        ? home.typingWords
+        : ["Computer Engineer.", "UI/UX Designer.", "Frontend Developer.", "AI Agent Builder."];
+
+    // Also sync footer J.png logo if custom logo was uploaded
+    const footerLogo = document.querySelector('.footer-logo-img');
+    if (footerLogo) {
+        footerLogo.src = logoSrc;
+        footerLogo.style.display = 'block';
+        if (footerLogo.nextElementSibling) footerLogo.nextElementSibling.style.display = 'none';
+    }
+
+    mount.innerHTML = `
+        <header id="hero" class="hero-section">
+            <div class="hero-content reveal-on-scroll">
+                <a href="#hero" class="logo-link" title="Jigar Chavda">
+                    <img src="${esc(logoSrc)}" alt="Jigar Chavda Logo" class="site-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="hero-logo-fallback" style="display: none;"><span class="gradient-text">J</span></div>
+                </a>
+
+                <div class="availability-pill">
+                    <span class="status-pulse-dot"></span>
+                    <span>${esc(home.availability || '')}</span>
+                </div>
+
+                <h3>${esc(home.tagline || 'Bridging Code & Aesthetics')}</h3>
+                <h1>Hi, I'm <span class="gradient-text">Jigar Chavda</span></h1>
+                <h2>I am a <span class="typing-text"></span></h2>
+                <p>${esc(home.description || '')}</p>
+                <div class="hero-btns">
+                    <div class="magnetic-wrap"><a href="#projects" class="btn btn-primary magnetic-btn">View My Work</a></div>
+                    <div class="magnetic-wrap"><a href="#contact" class="btn btn-secondary magnetic-btn">Let's Talk</a></div>
+                </div>
             </div>
+        </header>
+    `;
 
-            <h3>Bridging Code &amp; Aesthetics</h3>
-            <h1>Hi, I'm <span class="gradient-text">Jigar Chavda</span></h1>
-            <h2>I am a <span class="typing-text"></span></h2>
-            <p>Computer Science &amp; Design undergraduate specializing in Frontend Engineering and User-Centric Architecture. I turn complex logic into fluid digital reality.</p>
-            <div class="hero-btns">
-                <div class="magnetic-wrap"><a href="#projects" class="btn btn-primary magnetic-btn">View My Work</a></div>
-                <div class="magnetic-wrap"><a href="#contact" class="btn btn-secondary magnetic-btn">Let's Talk</a></div>
-            </div>
-        </div>
-    </header>
-`;
+    if (typeof window.restartTypingEffect === "function") {
+        window.restartTypingEffect();
+    }
+};
+
+window.renderHomeSection();

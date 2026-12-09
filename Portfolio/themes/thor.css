@@ -1,0 +1,130 @@
+/* ==========================================================================
+   SPECIAL THEME 5: THOR (ASGARDIAN ARMOR + STORMBREAKER & MJOLNIR LIGHTNING)
+   File: themes/thor.css
+   Inspired by Thor's dark silver-navy Asgardian armor, crimson cape hints,
+   and crackling electric-blue lightning of Stormbreaker & Mjolnir.
+   ========================================================================== */
+
+body[data-theme="thor"] {
+    --lime-start: #070d1a;
+    --lime-mid: #101c33;
+    --lime-end: #050a14;
+    --blob-1-bg: #38bdf8;
+    --blob-2-bg: #991b1b;
+
+    --text-primary: #f0f9ff;
+    --text-secondary: #b6cbe0;
+    --text-muted: rgba(224, 242, 254, 0.7);
+
+    --card-bg: linear-gradient(145deg, rgba(18, 30, 54, 0.74) 0%, rgba(10, 18, 34, 0.84) 100%);
+    --card-bg-hover: linear-gradient(145deg, rgba(24, 42, 74, 0.84) 0%, rgba(14, 24, 46, 0.9) 100%);
+    --card-border: rgba(125, 211, 252, 0.36);
+    --card-border-hover: rgba(186, 230, 253, 0.9);
+    --card-highlight: rgba(224, 242, 254, 0.28);
+    --card-shadow: 0 16px 42px rgba(0, 0, 0, 0.56), 0 0 20px rgba(56, 189, 248, 0.16);
+    --card-shadow-hover: 0 22px 54px rgba(0, 0, 0, 0.7), 0 0 34px rgba(56, 189, 248, 0.38);
+    --spotlight-color: rgba(125, 211, 252, 0.24);
+
+    --nav-bg: rgba(12, 21, 39, 0.86);
+    --pill-bg: rgba(20, 34, 60, 0.76);
+    --pill-bg-hover: rgba(30, 50, 86, 0.94);
+    --input-bg: rgba(9, 16, 30, 0.9);
+    --modal-surface: rgba(11, 20, 38, 0.97);
+
+    --primary-glow: #38bdf8;
+    --secondary-glow: #1e3a5f;
+    --secondary-glow-hover: #172e4c;
+    --accent-bright: #7dd3fc;
+    --accent-deep: #0284c7;
+    --accent-light: #e0f2fe;
+    --accent-rgb: 56, 189, 248;
+    --secondary-rgb: 30, 58, 95;
+    --btn-primary-text-dark: #041526;
+    --gradient-main: linear-gradient(135deg, #cbd5e1 0%, #38bdf8 55%, #e0f2fe 100%);
+}
+
+/* Chiseled Asgardian Armor Plate Geometry & Storm Edge Glow */
+body[data-theme="thor"] .glass-card {
+    border-radius: 10px 4px 10px 4px;
+    border: 1.5px solid rgba(148, 163, 184, 0.42);
+    box-shadow:
+        var(--card-shadow),
+        inset 0 1px 0 rgba(224, 242, 254, 0.45),
+        inset 0 -2px 0 rgba(185, 28, 28, 0.35);
+}
+
+body[data-theme="thor"] .glass-card:hover {
+    border-color: rgba(125, 211, 252, 0.9);
+}
+
+body[data-theme="thor"] .navbar {
+    border-radius: 12px 6px 12px 6px;
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(56, 189, 248, 0.22);
+}
+
+body[data-theme="thor"] .btn-primary {
+    background: linear-gradient(135deg, #991b1b 0%, #1e3a8a 45%, #0ea5e9 100%) !important;
+    color: #f8fafc !important;
+    border-color: rgba(186, 230, 253, 0.8) !important;
+    box-shadow: 0 6px 22px rgba(14, 165, 233, 0.42), 0 0 16px rgba(125, 211, 252, 0.4);
+}
+
+body[data-theme="thor"] .btn-primary:hover {
+    box-shadow: 0 0 24px rgba(125, 211, 252, 0.85), 0 8px 28px rgba(2, 132, 199, 0.55) !important;
+}
+
+body[data-theme="thor"] .site-logo,
+body[data-theme="thor"] .footer-logo-btn {
+    border: 2px solid rgba(186, 230, 253, 0.85);
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.78), 0 0 40px rgba(14, 165, 233, 0.35);
+}
+
+body[data-theme="thor"] .gradient-text {
+    background: linear-gradient(135deg, #e2e8f0 0%, #38bdf8 52%, #ffffff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Stormbreaker & Mjolnir Electric Lightning Cursor */
+body[data-theme="thor"] .custom-cursor-arrow {
+    background: linear-gradient(135deg, #ffffff 0%, #38bdf8 55%, #0284c7 100%);
+    filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.95));
+}
+
+body[data-theme="thor"] .custom-cursor-dot {
+    border: 1px solid rgba(186, 230, 253, 0.7);
+    background: radial-gradient(circle, rgba(125, 211, 252, 0.45) 0%, rgba(56, 189, 248, 0.14) 52%, transparent 74%);
+}
+
+/* Centered Subtle Stormbreaker + Mjolnir Emblem Backdrop */
+.thor-emblem-backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.thor-emblem-svg {
+    width: clamp(230px, 36vw, 410px);
+    height: auto;
+    opacity: 0.22;
+    filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.75));
+    animation: thorEmblemPulse 3.8s ease-in-out infinite;
+}
+
+@keyframes thorEmblemPulse {
+    0%, 100% {
+        opacity: 0.16;
+        transform: scale(0.96);
+        filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.45));
+    }
+    50% {
+        opacity: 0.32;
+        transform: scale(1.03);
+        filter: drop-shadow(0 0 34px rgba(186, 230, 253, 0.9));
+    }
+}

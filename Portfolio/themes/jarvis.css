@@ -1,0 +1,144 @@
+/* ==========================================================================
+   SPECIAL THEME 2: J.A.R.V.I.S. (BLUE TECH HOLOGRAPHIC HUD INSPIRED)
+   File: themes/jarvis.css
+   Includes full cyber-blue palette + HUD coordinate grid backdrop, sharp
+   tech-bracket shapes, holographic scan sheen, and electric-cyan HUD cursor.
+   ========================================================================== */
+
+body[data-theme="jarvis"] {
+    --lime-start: #020a18;
+    --lime-mid: #04162d;
+    --lime-end: #010712;
+    --blob-1-bg: #00e5ff;
+    --blob-2-bg: #0284c7;
+
+    --text-primary: #e0f7ff;
+    --text-secondary: #8cc4df;
+    --text-muted: rgba(140, 196, 223, 0.72);
+
+    --card-bg: rgba(4, 24, 48, 0.62);
+    --card-bg-hover: rgba(6, 36, 68, 0.78);
+    --card-border: rgba(0, 229, 255, 0.34);
+    --card-border-hover: rgba(0, 229, 255, 0.88);
+    --card-highlight: rgba(0, 229, 255, 0.25);
+    --card-shadow: 0 12px 38px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 229, 255, 0.12);
+    --card-shadow-hover: 0 18px 48px rgba(0, 0, 0, 0.68), 0 0 32px rgba(0, 229, 255, 0.3);
+    --spotlight-color: rgba(0, 229, 255, 0.22);
+
+    --nav-bg: rgba(3, 18, 38, 0.82);
+    --pill-bg: rgba(5, 28, 56, 0.74);
+    --pill-bg-hover: rgba(8, 44, 84, 0.92);
+    --input-bg: rgba(2, 16, 34, 0.9);
+    --modal-surface: rgba(3, 18, 38, 0.97);
+
+    --primary-glow: #00e5ff;
+    --secondary-glow: #0284c7;
+    --secondary-glow-hover: #0369a1;
+    --accent-bright: #38bdf8;
+    --accent-deep: #0284c7;
+    --accent-light: #a5f3fc;
+    --accent-rgb: 0, 229, 255;
+    --secondary-rgb: 2, 132, 199;
+    --btn-primary-text-dark: #021121;
+    --gradient-main: linear-gradient(135deg, #38bdf8 0%, #00e5ff 60%, #a5f3fc 100%);
+}
+
+/* Subtle Holographic HUD Grid Overlay */
+body[data-theme="jarvis"]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(0, 229, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.055) 1px, transparent 1px);
+    background-size: 42px 42px;
+}
+
+/* Sharp Tech HUD Card Geometry & Glowing Scan-Line Top Accent */
+body[data-theme="jarvis"] .glass-card {
+    border-radius: 6px;
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    box-shadow:
+        var(--card-shadow),
+        inset 0 2px 0 rgba(0, 229, 255, 0.65),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.3);
+}
+
+/* Holographic Horizontal Scan Sheen on Hover */
+body[data-theme="jarvis"] .glass-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -100%;
+    width: 100%;
+    height: 45%;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(0, 229, 255, 0.16) 50%,
+        transparent 100%
+    );
+    pointer-events: none;
+    z-index: 2;
+    transition: top 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-theme="jarvis"] .glass-card:hover::after {
+    top: 135%;
+}
+
+/* HUD Navbar, Buttons & Badges */
+body[data-theme="jarvis"] .navbar {
+    border-radius: 8px;
+    border: 1px solid rgba(0, 229, 255, 0.5);
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.18), inset 0 1px 0 rgba(165, 243, 252, 0.45);
+}
+
+body[data-theme="jarvis"] .btn,
+body[data-theme="jarvis"] .filter-tab-btn,
+body[data-theme="jarvis"] .skill-cat-btn,
+body[data-theme="jarvis"] .skill-tag,
+body[data-theme="jarvis"] .project-badge,
+body[data-theme="jarvis"] .availability-pill {
+    border-radius: 4px;
+    letter-spacing: 0.7px;
+}
+
+body[data-theme="jarvis"] .section-title,
+body[data-theme="jarvis"] .skills-heading {
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+}
+
+body[data-theme="jarvis"] .btn-primary {
+    background: linear-gradient(135deg, #0284c7 0%, #00e5ff 100%) !important;
+    color: #021121 !important;
+    border-color: #a5f3fc !important;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+}
+
+body[data-theme="jarvis"] .btn-primary:hover {
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.8), 0 0 42px rgba(56, 189, 248, 0.35) !important;
+}
+
+body[data-theme="jarvis"] .gradient-text {
+    background: linear-gradient(135deg, #38bdf8 0%, #00e5ff 55%, #cffafe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Holographic Electric-Cyan HUD Cursor */
+body[data-theme="jarvis"] .custom-cursor-arrow {
+    background: linear-gradient(135deg, #a5f3fc 0%, #00e5ff 100%);
+    filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.9));
+}
+
+body[data-theme="jarvis"] .custom-cursor-dot {
+    border: 1.5px solid rgba(0, 229, 255, 0.7);
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.28) 0%, transparent 70%);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+}

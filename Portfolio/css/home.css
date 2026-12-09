@@ -41,7 +41,7 @@
     height: clamp(88px, 11vw, 136px);
     width: auto;
     object-fit: contain;
-    filter: drop-shadow(0 4px 12px rgba(20, 83, 45, 0.18));
+    filter: drop-shadow(0 4px 12px rgba(var(--secondary-rgb), 0.18));
 }
 
 .hero-logo-fallback {
@@ -71,28 +71,28 @@
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 0.95rem;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.1);
+    box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.1);
 }
 
 .status-pulse-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #10b981;
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    background: var(--primary-glow);
+    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.7);
     animation: statusPulse 2s infinite;
     flex-shrink: 0;
 }
 
 @keyframes statusPulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0); }
+    100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
 }
 
 .hero-content h3 {
     font-size: clamp(0.82rem, 1.2vw, 1.08rem);
-    color: #10b981;
+    color: var(--primary-glow);
     text-transform: uppercase;
     letter-spacing: clamp(1.8px, 0.3vw, 3px);
     margin-bottom: 0.75rem;
@@ -121,7 +121,7 @@
 }
 
 .typing-text {
-    color: #10b981;
+    color: var(--primary-glow);
     font-weight: 700;
     position: relative;
 }
@@ -129,7 +129,7 @@
 .typing-text::after {
     content: "|";
     margin-left: 2px;
-    color: #10b981;
+    color: var(--primary-glow);
     animation: cursorBlink 0.85s infinite;
 }
 

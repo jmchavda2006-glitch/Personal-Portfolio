@@ -1,0 +1,184 @@
+/* ==========================================================================
+   THEME PICKER BUTTON & FLOATING POPUP MENU
+   File: themes/theme-picker.css
+   ========================================================================== */
+
+.theme-picker-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-picker-popup {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: -10px;
+    width: 278px;
+    max-width: calc(100vw - 24px);
+    background: var(--modal-surface);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1.5px solid var(--card-border);
+    border-radius: 20px;
+    padding: 0.9rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22), inset 0 1px 1px var(--card-highlight);
+    z-index: 2500;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px) scale(0.96);
+    transform-origin: top right;
+    transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+}
+
+.theme-picker-popup.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.theme-group-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: var(--text-muted);
+    padding: 0.25rem 0.5rem 0.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.theme-group-label i {
+    color: var(--primary-glow);
+    font-size: 0.72rem;
+}
+
+.theme-group-divider {
+    height: 1px;
+    background: var(--card-border);
+    margin: 0.55rem 0.25rem;
+}
+
+.theme-options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.theme-option-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.52rem 0.68rem;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+.theme-option-btn:hover {
+    background: rgba(var(--accent-rgb), 0.12);
+    border-color: rgba(var(--accent-rgb), 0.35);
+    transform: translateX(2px);
+}
+
+.theme-option-btn.active {
+    background: rgba(var(--accent-rgb), 0.18);
+    border-color: var(--primary-glow);
+    font-weight: 700;
+}
+
+.theme-option-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.theme-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.swatch-iron-man {
+    background: linear-gradient(135deg, #b91c1c 0%, #ef4444 45%, #facc15 100%);
+}
+.swatch-jarvis {
+    background: linear-gradient(135deg, #020a18 0%, #0284c7 50%, #00e5ff 100%);
+}
+.swatch-spider-man {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 48%, #2563eb 100%);
+}
+.swatch-doctor-strange {
+    background: linear-gradient(135deg, #991b1b 0%, #f59e0b 48%, #22c55e 100%);
+}
+.swatch-thor {
+    background: linear-gradient(135deg, #1e293b 0%, #38bdf8 52%, #e0f2fe 100%);
+}
+.swatch-loki {
+    background: linear-gradient(135deg, #15803d 0%, #22c55e 48%, #eab308 100%);
+}
+.swatch-lime-green {
+    background: linear-gradient(135deg, #14532d 0%, #10b981 65%, #aeffed 100%);
+}
+.swatch-sky-blue {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 65%, #bae6fd 100%);
+}
+.swatch-lavender {
+    background: linear-gradient(135deg, #831843 0%, #ec4899 55%, #f5d0fe 100%);
+}
+.swatch-gold {
+    background: linear-gradient(135deg, #78350f 0%, #d97706 55%, #fde68a 100%);
+}
+.swatch-silver {
+    background: linear-gradient(135deg, #334155 0%, #94a3b8 58%, #f1f5f9 100%);
+}
+
+.theme-option-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.theme-option-sub {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.theme-active-check {
+    color: var(--primary-glow);
+    font-size: 0.82rem;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.theme-option-btn.active .theme-active-check {
+    opacity: 1;
+}
+
+/* Dim Light/Dark toggle cleanly when a Special Theme is active */
+.theme-btn.special-locked {
+    opacity: 0.45;
+}
+
+@media (max-width: 520px) {
+    .theme-picker-popup {
+        right: -46px;
+        width: min(275px, calc(100vw - 24px));
+    }
+}

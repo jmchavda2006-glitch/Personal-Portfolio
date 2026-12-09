@@ -1,12 +1,27 @@
 // ==========================================================================
-// CENTRAL DATA STORE & FIRESTORE SYNC ENGINE
+// CENTRAL DATA STORE & FIRESTORE SYNC ENGINE (FULL PORTFOLIO CMS)
 // File: js/portfolio-store.js
-// Holds built-in default Skills, Projects, and Certificates, and syncs live
-// updates from Firebase Firestore when configured.
+// Stores built-in defaults for Home, About, Skills, Professional Journey,
+// Certificates, Projects (+ custom categories), and Resume (Built-in + File).
 // ==========================================================================
 
 (function initPortfolioStore() {
     const DEFAULT_DATA = {
+        home: {
+            logoSrc: "J.png",
+            availability: "Seeking for 4–6 Month Internship (Frontend / UI-UX) • Starting Jan 2027",
+            tagline: "Bridging Code & Aesthetics",
+            typingWords: [
+                "Computer Engineer.",
+                "UI/UX Designer.",
+                "Frontend Developer.",
+                "AI Agent Builder."
+            ],
+            description: "Computer Science & Design undergraduate specializing in Frontend Engineering and User-Centric Architecture. I turn complex logic into fluid digital reality."
+        },
+        about: {
+            bio: "I specialize in bridging the gap between technical system constraints and intuitive UI/UX design. My core focus lies in building secure, responsive web environments with a strong emphasis on client-side state management, interactive animation logic, and seamless front-end integration."
+        },
         skills: [
             { id: "sk-html", name: "HTML5 / CSS3", group: "code", icon: "fab fa-html5", level: "Core" },
             { id: "sk-js", name: "JavaScript", group: "code", icon: "fab fa-js", level: "ES6+" },
@@ -21,6 +36,45 @@
             { id: "sk-office", name: "MS Office (Word/Excel/PPT)", group: "tools", icon: "fab fa-microsoft", level: "" },
             { id: "sk-android", name: "Android Studio", group: "tools", icon: "fas fa-mobile-alt", level: "" },
             { id: "sk-ai", name: "Google AI Studio", group: "tools", icon: "fab fa-google", level: "Agents" }
+        ],
+        journey: [
+            {
+                id: "jr-btech",
+                date: "2023 - Present",
+                title: "B.Tech in Computer Science & Design",
+                org: "G H Patel College of Engineering & Technology",
+                details: "Balancing formal undergraduate systems logic with hands-on client-side engineering tasks. Maintaining a stable 7.68 CGPA track across ongoing semesters.",
+                icon: "fas fa-graduation-cap",
+                buttons: []
+            },
+            {
+                id: "jr-codealpha",
+                date: "May 20, 2026 - June 20, 2026",
+                title: "UI/UX Design Intern (1 Month)",
+                org: "CodeAlpha",
+                details: "Architected high-fidelity dynamic interface wireframes, custom behavioral clicking paths, and responsive typography tokens mapping seamless user navigation features for mobile applications.",
+                icon: "fas fa-briefcase",
+                buttons: [
+                    { label: "View Certificate", certSrc: "JCCodeAlpha.png", icon: "fas fa-certificate" },
+                    { label: "View LOR", certSrc: "JCCodeAlphaLOR.png", icon: "fas fa-award" }
+                ]
+            },
+            {
+                id: "jr-internpe",
+                date: "May 11, 2026 - May 25, 2026",
+                title: "Web Development Intern (2 Weeks)",
+                org: "InternPE",
+                details: "Engineered responsive layout storefront patterns and functional mathematical calculation tools using pure client-side Vanilla JavaScript structures and grid design principles.",
+                icon: "fas fa-laptop-code",
+                buttons: [
+                    { label: "View Certificate", certSrc: "JCInternPe.png", icon: "fas fa-certificate" }
+                ]
+            }
+        ],
+        projectCategories: [
+            { id: "uiux", label: "UI/UX & Figma", icon: "fab fa-figma" },
+            { id: "web", label: "Web Dev", icon: "fas fa-code" },
+            { id: "ai", label: "AI & Android", icon: "fas fa-microchip" }
         ],
         projects: [
             {
@@ -252,7 +306,50 @@
                 buttonLabel: "View Certificate",
                 certSrc: "KWG.png"
             }
-        ]
+        ],
+        resume: {
+            useFileResume: false,
+            fileResumeName: "",
+            fileResumeType: "",
+            fileResumeDataUrl: "",
+            fullName: "Jigar Chavda",
+            subtitle: "Aspiring Frontend Engineer & UI/UX Designer",
+            location: "Gujarat, India",
+            website: "jmchavda2006-glitch.github.io",
+            github: "github.com/jmchavda2006-glitch",
+            linkedin: "linkedin.com/in/jigar-chavda-6b8322281",
+            summary: "Computer Science & Design undergraduate specializing in Frontend Engineering and User-Centric Architecture. I bridge the gap between technical system constraints and intuitive UI/UX design, focusing on building secure responsive environments with a primary emphasis on interaction logic and state management.",
+            educationTitle: "B.Tech in Computer Science and Design",
+            educationDate: "2023 - Present",
+            educationOrg: "G H Patel College of Engineering & Technology",
+            educationGrade: "Academic Performance: 7.68 CGPA (Up to Semester 6)",
+            internships: [
+                { title: "UI/UX Design Intern", date: "1 Month", org: "CodeAlpha", desc: "Developed interactive wireframes, custom digital system components, and user flows optimized for core accessibility requirements." },
+                { title: "Web Development Intern", date: "2 Weeks", org: "InternPE", desc: "Assembled responsive interface features using client-side vanilla scripting frameworks and performance auditing procedures." }
+            ],
+            projects: [
+                { title: "SmartAttendance Platform", date: "2026", stack: "Java / Android Studio / TensorFlow Lite", desc: "Engineered facial recognition check-ins using CameraX local pipelines." },
+                { title: "Ambient Expense Tracker", date: "2026", stack: "Google AI Studio / Google AI Agents Track", desc: "Built an autonomous financial tracker utilizing prompt chains and functional calling." },
+                { title: "Tag Kart E-Commerce Concept", date: "2025", stack: "Figma / Brand Design / Manual Brochure Design", desc: "Designed a multi-vendor prototype concept layout along with marketing brochures." },
+                { title: "Lime Cart E-Commerce Layout", date: "2026", stack: "HTML5 / CSS3 / Vanilla JavaScript", desc: "Developed a responsive layout online storefront during my InternPE tenure." }
+            ],
+            languages: "C, Java, Python",
+            frontend: "HTML5, CSS3, Node.js, JavaScript",
+            tools: "Git, GitHub, Android Studio, VS Code, Figma, Canva Design",
+            softSkills: [
+                "Critical Thinking & Logic",
+                "Team Collaboration",
+                "Interpersonal Communication",
+                "Resilience & Adaptability",
+                "Time Management"
+            ],
+            certifications: [
+                "Cloud Computing (SWAYAM NPTEL)",
+                "Introduction to IoT (SWAYAM NPTEL)",
+                "Prompt Engineering (Infosys Springboard)",
+                "5-Day AI Agents Track (Google / Kaggle)"
+            ]
+        }
     };
 
     function deepClone(obj) {
@@ -298,10 +395,31 @@
         }
     }
 
+    function mergeRemoteData(remote) {
+        if (!remote || typeof remote !== "object") return;
+        if (remote.home && typeof remote.home === "object") {
+            currentData.home = { ...DEFAULT_DATA.home, ...remote.home };
+        }
+        if (remote.about && typeof remote.about === "object") {
+            currentData.about = { ...DEFAULT_DATA.about, ...remote.about };
+        }
+        if (Array.isArray(remote.skills)) currentData.skills = remote.skills;
+        if (Array.isArray(remote.journey)) currentData.journey = remote.journey;
+        if (Array.isArray(remote.projectCategories)) currentData.projectCategories = remote.projectCategories;
+        if (Array.isArray(remote.projects)) currentData.projects = remote.projects;
+        if (Array.isArray(remote.certificates)) currentData.certificates = remote.certificates;
+        if (remote.resume && typeof remote.resume === "object") {
+            currentData.resume = { ...DEFAULT_DATA.resume, ...remote.resume };
+        }
+    }
+
     function renderAllDynamicSections() {
+        if (typeof window.renderHomeSection === "function") window.renderHomeSection();
         if (typeof window.renderAboutSection === "function") window.renderAboutSection();
-        if (typeof window.renderProjectsSection === "function") window.renderProjectsSection();
+        if (typeof window.renderJourneySection === "function") window.renderJourneySection();
         if (typeof window.renderCertificatesSection === "function") window.renderCertificatesSection();
+        if (typeof window.renderProjectsSection === "function") window.renderProjectsSection();
+        if (typeof window.renderResumeSection === "function") window.renderResumeSection();
         if (typeof window.refreshPortfolioInteractions === "function") window.refreshPortfolioInteractions();
     }
 
@@ -311,10 +429,7 @@
         try {
             const docSnap = await db.collection(cfg.collection || "portfolio").doc(cfg.document || "content").get();
             if (docSnap.exists) {
-                const remote = docSnap.data();
-                if (remote && Array.isArray(remote.skills)) currentData.skills = remote.skills;
-                if (remote && Array.isArray(remote.projects)) currentData.projects = remote.projects;
-                if (remote && Array.isArray(remote.certificates)) currentData.certificates = remote.certificates;
+                mergeRemoteData(docSnap.data());
                 renderAllDynamicSections();
                 return true;
             }
@@ -333,11 +448,23 @@
         }
         const cfg = window.PORTFOLIO_FIREBASE_CONFIG;
         const payload = {
+            home: updatedData.home || DEFAULT_DATA.home,
+            about: updatedData.about || DEFAULT_DATA.about,
             skills: updatedData.skills || [],
+            journey: updatedData.journey || [],
+            projectCategories: updatedData.projectCategories || DEFAULT_DATA.projectCategories,
             projects: updatedData.projects || [],
             certificates: updatedData.certificates || [],
+            resume: updatedData.resume || DEFAULT_DATA.resume,
             updatedAt: new Date().toISOString()
         };
+
+        // Guard against Firestore 1 MB single-document limit
+        const approxBytes = new Blob([JSON.stringify(payload)]).size;
+        if (approxBytes > 980000) {
+            throw new Error(`Total data is ${(approxBytes / 1024).toFixed(0)} KB (Firestore limit is ~1000 KB). Use a smaller/compressed PDF or image, or link an external URL.`);
+        }
+
         await db.collection(cfg.collection || "portfolio").doc(cfg.document || "content").set(payload);
         currentData = deepClone(payload);
         renderAllDynamicSections();
@@ -352,7 +479,7 @@
         getDefaultData: () => deepClone(DEFAULT_DATA),
         getData: () => deepClone(currentData),
         setLocalData: (newData) => {
-            currentData = deepClone(newData);
+            mergeRemoteData(newData);
             renderAllDynamicSections();
         },
         isFirebaseReady: () => firebaseReady,

@@ -49,7 +49,7 @@ window.renderCertificatesSection = function renderCertificatesSection() {
                 <div class="cert-img-wrapper">
                     <img id="cert-modal-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Jigar Chavda Verification Credential" onerror="this.style.display='none'; document.getElementById('cert-fallback-msg').style.display='block';">
                     <div id="cert-fallback-msg" class="cert-fallback-box" style="display: none;">
-                        <i class="fas fa-certificate" style="font-size: 2.5rem; color: #10b981; margin-bottom: 0.75rem;"></i>
+                        <i class="fas fa-certificate" style="font-size: 2.5rem; color: var(--primary-glow); margin-bottom: 0.75rem;"></i>
                         <h4 id="cert-fallback-title" style="color: var(--text-primary); margin-bottom: 0.35rem;">Credential Preview</h4>
                         <p style="font-size: 0.9rem;">Place the credential image file in the portfolio root folder or provide a valid image URL.</p>
                     </div>
