@@ -19,6 +19,7 @@ function showNotification(message, isSuccess = true) {
         toast.classList.remove('show');
     }, 4200);
 }
+window.showNotification = showNotification;
 
 // --- 2. Ultra-Smooth 120fps Lerp-Interpolated 3D Glass Arrow Cursor ---
 (function initSmoothCursor() {
@@ -51,6 +52,15 @@ function showNotification(message, isSuccess = true) {
     }, { passive: true });
 
     function renderCursor() {
+        const adminOpen = document.querySelector('.admin-modal.active');
+        if (adminOpen) {
+            cursorArrow.style.opacity = '0';
+            cursorDot.style.opacity = '0';
+        } else {
+            cursorArrow.style.opacity = '1';
+            cursorDot.style.opacity = '1';
+        }
+
         const dx = targetX - arrowX;
         const dy = targetY - arrowY;
 
@@ -94,12 +104,15 @@ function showNotification(message, isSuccess = true) {
 })();
 
 // --- 3. Specular Mouse-Tracking Spotlight & Subtle 3D Card Tilt on Glass Cards ---
-(function initGlassSpotlightAndTilt() {
+function bindGlassSpotlightAndTilt() {
     const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!isFinePointer) return;
 
     const glassCards = document.querySelectorAll('.glass-card');
     glassCards.forEach((card) => {
+        if (card.dataset.spotlightBound === '1') return;
+        card.dataset.spotlightBound = '1';
+
         const isTiltCard = card.classList.contains('project-card') || card.classList.contains('credential-card');
 
         card.addEventListener('mousemove', (e) => {
@@ -124,17 +137,19 @@ function showNotification(message, isSuccess = true) {
             }
         });
     });
-})();
+}
+bindGlassSpotlightAndTilt();
 
 // --- 4. Smooth Magnetic Button Engine ---
-(function initMagneticButtons() {
+function bindMagneticButtons() {
     const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!isFinePointer) return;
 
     const magneticBtns = document.querySelectorAll('.magnetic-btn');
     magneticBtns.forEach((btn) => {
         const wrapper = btn.parentElement;
-        if (!wrapper) return;
+        if (!wrapper || wrapper.dataset.magneticBound === '1') return;
+        wrapper.dataset.magneticBound = '1';
 
         wrapper.addEventListener('mousemove', (e) => {
             const boundBox = wrapper.getBoundingClientRect();
@@ -147,7 +162,8 @@ function showNotification(message, isSuccess = true) {
             btn.style.transform = 'translate3d(0px, 0px, 0)';
         });
     });
-})();
+}
+bindMagneticButtons();
 
 // --- 5. Typing Text Effect Sequence ---
 (function initTypingEffect() {
@@ -185,19 +201,16 @@ function showNotification(message, isSuccess = true) {
     tick();
 })();
 
-// --- 6. Technical Stack Category Filter Tabs (About Section) ---
-(function initSkillCategoryFilter() {
-    const skillCatBtns = document.querySelectorAll('.skill-cat-btn');
-    const skillTags = document.querySelectorAll('#skills-grid .skill-tag');
-    if (!skillCatBtns.length || !skillTags.length) return;
+// --- 6 & 7. Delegated Technical Stack & Project Category Filters (Live-Update Safe) ---
+(function initDelegatedFilters() {
+    document.addEventListener('click', (e) => {
+        const skillBtn = e.target.closest('.skill-cat-btn');
+        if (skillBtn) {
+            const selectedCat = skillBtn.getAttribute('data-skill-cat');
+            document.querySelectorAll('.skill-cat-btn').forEach((b) => b.classList.remove('active'));
+            skillBtn.classList.add('active');
 
-    skillCatBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const selectedCat = btn.getAttribute('data-skill-cat');
-            skillCatBtns.forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            skillTags.forEach((tag) => {
+            document.querySelectorAll('#skills-grid .skill-tag').forEach((tag) => {
                 const group = tag.getAttribute('data-skill-group');
                 if (selectedCat === 'all' || group === selectedCat) {
                     tag.classList.remove('skill-hidden');
@@ -205,23 +218,16 @@ function showNotification(message, isSuccess = true) {
                     tag.classList.add('skill-hidden');
                 }
             });
-        });
-    });
-})();
+            return;
+        }
 
-// --- 7. Project Category Filter Tabs (Projects Section) ---
-(function initProjectCategoryFilter() {
-    const filterBtns = document.querySelectorAll('.filter-tab-btn');
-    const projectCards = document.querySelectorAll('#projects-grid .project-card');
-    if (!filterBtns.length || !projectCards.length) return;
+        const filterBtn = e.target.closest('.filter-tab-btn');
+        if (filterBtn) {
+            const category = filterBtn.getAttribute('data-filter');
+            document.querySelectorAll('.filter-tab-btn').forEach((b) => b.classList.remove('active'));
+            filterBtn.classList.add('active');
 
-    filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const category = btn.getAttribute('data-filter');
-            filterBtns.forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            projectCards.forEach((card) => {
+            document.querySelectorAll('#projects-grid .project-card').forEach((card) => {
                 const cardCat = card.getAttribute('data-category');
                 if (category === 'all' || cardCat === category) {
                     card.classList.remove('project-hidden');
@@ -229,7 +235,7 @@ function showNotification(message, isSuccess = true) {
                     card.classList.add('project-hidden');
                 }
             });
-        });
+        }
     });
 })();
 
@@ -238,7 +244,6 @@ function showNotification(message, isSuccess = true) {
     const navToggleBtn = document.getElementById('nav-toggle-btn');
     const navLinksContainer = document.getElementById('nav-links');
     const navLinks = document.querySelectorAll('.nav-links a');
-    const sections = document.querySelectorAll('section, header');
     const scrollTopBtn = document.getElementById('scroll-top-btn');
     const scrollProgressBar = document.getElementById('scroll-progress-bar');
 
@@ -270,6 +275,7 @@ function showNotification(message, isSuccess = true) {
 
     function onScroll() {
         const scrollY = window.pageYOffset;
+        const sections = document.querySelectorAll('section, header');
         let current = 'hero';
 
         sections.forEach((section) => {
@@ -347,71 +353,109 @@ function showNotification(message, isSuccess = true) {
     window._togglePortfolioTheme = toggleTheme;
 })();
 
-// --- 10. Modals Controller (Resume, Projects with Architecture Highlights, Certificates & Keyboard Shortcuts) ---
+// --- 10. Modals Controller (Delegated so dynamic Firestore/Admin updates stay live) ---
 (function initModals() {
-    const resumeModal = document.getElementById('resume-modal');
-    const openResumeBtn = document.getElementById('open-resume-btn');
-    const downloadResumePdfBtn = document.getElementById('download-resume-pdf-btn');
-    const closeResumeBtn = document.getElementById('close-resume-btn');
-    const printResumeBtn = document.getElementById('print-resume-btn');
-    const overlayClose = document.getElementById('modal-overlay-close');
-
-    const projectModal = document.getElementById('project-modal');
-    const pModalBody = document.getElementById('p-modal-body');
-    const pModalCloseBtn = document.getElementById('p-modal-close-btn');
-    const pModalCloseOverlay = document.getElementById('p-modal-close-overlay');
-    const projectCards = document.querySelectorAll('.project-card');
-
-    const certModal = document.getElementById('cert-modal');
-    const certModalImg = document.getElementById('cert-modal-img');
-    const certCloseBtn = document.getElementById('cert-modal-close-btn');
-    const certOverlayClose = document.getElementById('cert-modal-overlay');
-    const certButtons = document.querySelectorAll('.cert-trigger');
-
     function syncBodyScrollLock() {
-        const anyOpen = (resumeModal && resumeModal.classList.contains('active')) ||
+        const resumeModal = document.getElementById('resume-modal');
+        const projectModal = document.getElementById('project-modal');
+        const certModal = document.getElementById('cert-modal');
+        const adminOpen = document.querySelector('.admin-modal.active');
+        const anyOpen = Boolean(adminOpen) ||
+                        (resumeModal && resumeModal.classList.contains('active')) ||
                         (projectModal && projectModal.classList.contains('active')) ||
                         (certModal && certModal.classList.contains('active'));
         document.body.style.overflow = anyOpen ? 'hidden' : '';
     }
 
-    // Resume Modal
     function openResumeModal(e) {
         if (e) e.preventDefault();
+        const resumeModal = document.getElementById('resume-modal');
         if (!resumeModal) return;
         resumeModal.classList.add('active');
         syncBodyScrollLock();
     }
 
     function closeResumeModal() {
+        const resumeModal = document.getElementById('resume-modal');
         if (!resumeModal) return;
         resumeModal.classList.remove('active');
         syncBodyScrollLock();
     }
 
-    if (openResumeBtn) openResumeBtn.addEventListener('click', openResumeModal);
-    if (closeResumeBtn) closeResumeBtn.addEventListener('click', closeResumeModal);
-    if (overlayClose) overlayClose.addEventListener('click', closeResumeModal);
-    if (printResumeBtn) {
-        printResumeBtn.addEventListener('click', () => {
-            window.print();
-        });
-    }
-    if (downloadResumePdfBtn) {
-        downloadResumePdfBtn.addEventListener('click', () => {
-            openResumeModal();
-            setTimeout(() => {
-                window.print();
-            }, 380);
-        });
+    function closeProjectModal() {
+        const projectModal = document.getElementById('project-modal');
+        if (!projectModal) return;
+        projectModal.classList.remove('active');
+        syncBodyScrollLock();
     }
 
-    // Project Modal with Rich Visual Banner & Key Architecture Highlights
-    const projectData = window.PORTFOLIO_PROJECT_DATA || {};
-    projectCards.forEach((card) => {
-        card.addEventListener('click', () => {
-            const pKey = card.getAttribute('data-project');
+    function openCertModalBySrc(targetSrc) {
+        const certModal = document.getElementById('cert-modal');
+        const certModalImg = document.getElementById('cert-modal-img');
+        if (targetSrc && certModal && certModalImg) {
+            const fallbackMsg = document.getElementById('cert-fallback-msg');
+            const fallbackTitle = document.getElementById('cert-fallback-title');
+            if (fallbackMsg) fallbackMsg.style.display = 'none';
+            if (fallbackTitle) fallbackTitle.textContent = `Credential: ${targetSrc}`;
+            certModalImg.style.display = 'block';
+            certModalImg.src = targetSrc;
+            certModal.classList.add('active');
+            syncBodyScrollLock();
+        }
+    }
+
+    function closeCertModal() {
+        const certModal = document.getElementById('cert-modal');
+        if (!certModal) return;
+        certModal.classList.remove('active');
+        syncBodyScrollLock();
+    }
+
+    // Delegated click handler for Resume, Project Cards, Certificates & Close Triggers
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('#open-resume-btn')) {
+            openResumeModal(e);
+            return;
+        }
+        if (e.target.closest('#close-resume-btn') || e.target.id === 'modal-overlay-close') {
+            closeResumeModal();
+            return;
+        }
+        if (e.target.closest('#print-resume-btn')) {
+            window.print();
+            return;
+        }
+        if (e.target.closest('#download-resume-pdf-btn')) {
+            openResumeModal();
+            setTimeout(() => window.print(), 380);
+            return;
+        }
+
+        if (e.target.closest('#p-modal-close-btn') || e.target.id === 'p-modal-close-overlay') {
+            closeProjectModal();
+            return;
+        }
+
+        if (e.target.closest('#cert-modal-close-btn') || e.target.id === 'cert-modal-overlay') {
+            closeCertModal();
+            return;
+        }
+
+        const certTrigger = e.target.closest('.cert-trigger');
+        if (certTrigger) {
+            const targetSrc = certTrigger.getAttribute('data-cert');
+            openCertModalBySrc(targetSrc);
+            return;
+        }
+
+        const projectCard = e.target.closest('.project-card');
+        if (projectCard) {
+            const pKey = projectCard.getAttribute('data-project');
+            const projectData = window.PORTFOLIO_PROJECT_DATA || {};
             const item = projectData[pKey];
+            const projectModal = document.getElementById('project-modal');
+            const pModalBody = document.getElementById('p-modal-body');
+
             if (item && pModalBody && projectModal) {
                 const highlightsHtml = Array.isArray(item.highlights) && item.highlights.length
                     ? `<div class="p-highlights-box">
@@ -433,65 +477,34 @@ function showNotification(message, isSuccess = true) {
                         </div>
                         <p>${item.desc}</p>
                         ${highlightsHtml}
-                        ${item.links}
+                        ${item.links || ''}
                     </div>
                 `;
                 projectModal.classList.add('active');
                 syncBodyScrollLock();
             }
-        });
-    });
-
-    function closeProjectModal() {
-        if (!projectModal) return;
-        projectModal.classList.remove('active');
-        syncBodyScrollLock();
-    }
-
-    if (pModalCloseBtn) pModalCloseBtn.addEventListener('click', closeProjectModal);
-    if (pModalCloseOverlay) pModalCloseOverlay.addEventListener('click', closeProjectModal);
-
-    // Certificate Modal
-    function openCertModal(e) {
-        const targetSrc = e.currentTarget.getAttribute('data-cert');
-        if (targetSrc && certModal && certModalImg) {
-            const fallbackMsg = document.getElementById('cert-fallback-msg');
-            const fallbackTitle = document.getElementById('cert-fallback-title');
-            if (fallbackMsg) fallbackMsg.style.display = 'none';
-            if (fallbackTitle) fallbackTitle.textContent = `Credential: ${targetSrc}`;
-            certModalImg.style.display = 'block';
-            certModalImg.src = targetSrc;
-            certModal.classList.add('active');
-            syncBodyScrollLock();
         }
-    }
-
-    function closeCertModal() {
-        if (!certModal) return;
-        certModal.classList.remove('active');
-        syncBodyScrollLock();
-    }
-
-    certButtons.forEach((btn) => btn.addEventListener('click', openCertModal));
-    if (certCloseBtn) certCloseBtn.addEventListener('click', closeCertModal);
-    if (certOverlayClose) certOverlayClose.addEventListener('click', closeCertModal);
+    });
 
     // Keyboard Shortcuts: Escape closes modals, 'R' toggles Resume, 'T' toggles Theme
     window.addEventListener('keydown', (e) => {
         const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-        const isTyping = activeTag === 'input' || activeTag === 'textarea' || document.activeElement?.isContentEditable;
+        const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || document.activeElement?.isContentEditable;
 
         if (e.key === 'Escape') {
             closeResumeModal();
             closeProjectModal();
             closeCertModal();
+            if (typeof window._closeAdminModals === 'function') window._closeAdminModals();
             return;
         }
 
-        if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+        const adminOpen = Boolean(document.querySelector('.admin-modal.active'));
+        if (isTyping || adminOpen || e.ctrlKey || e.metaKey || e.altKey) return;
 
         if (e.key === 'r' || e.key === 'R') {
             e.preventDefault();
+            const resumeModal = document.getElementById('resume-modal');
             if (resumeModal && resumeModal.classList.contains('active')) {
                 closeResumeModal();
             } else {
@@ -504,10 +517,10 @@ function showNotification(message, isSuccess = true) {
     });
 })();
 
-// --- 11. IntersectionObserver Scroll Reveal Engine (Timeline & Glass Cards) ---
-(function initScrollAnimations() {
-    const timelineItems = document.querySelectorAll('.timeline-item');
-    const revealItems = document.querySelectorAll('.reveal-on-scroll');
+// --- 11. IntersectionObserver Scroll Reveal Engine (Re-bindable for live updates) ---
+function bindScrollAnimations() {
+    const timelineItems = document.querySelectorAll('.timeline-item:not(.active)');
+    const revealItems = document.querySelectorAll('.reveal-on-scroll:not(.revealed)');
 
     if (!('IntersectionObserver' in window)) {
         timelineItems.forEach((el) => el.classList.add('active'));
@@ -535,7 +548,15 @@ function showNotification(message, isSuccess = true) {
 
     timelineItems.forEach((item) => observer.observe(item));
     revealItems.forEach((item) => observer.observe(item));
-})();
+}
+bindScrollAnimations();
+
+// Refresh hook called after Firestore loads or Admin saves new items
+window.refreshPortfolioInteractions = function refreshPortfolioInteractions() {
+    bindGlassSpotlightAndTilt();
+    bindMagneticButtons();
+    bindScrollAnimations();
+};
 
 // --- 12. Quick Copy-Email Pill & Secure Contact Form Submission Engine ---
 (function initContactForm() {

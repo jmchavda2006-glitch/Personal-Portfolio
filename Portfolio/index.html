@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="css/projects.css">
     <link rel="stylesheet" href="css/resume.css">
     <link rel="stylesheet" href="css/get-in-touch.css">
+    <link rel="stylesheet" href="css/admin.css">
 
     <!-- Google reCAPTCHA -->
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
@@ -84,6 +85,9 @@
         <div id="get-in-touch-mount"></div>
     </main>
 
+    <!-- Hidden Admin Login & Live Editor Mount Point (Triggered via 7 taps on J.png) -->
+    <div id="admin-mount"></div>
+
     <!-- Consolidated Brand Footer with Keyboard Shortcut Hints -->
     <footer class="site-footer">
         <div class="magnetic-wrap" style="margin: 0 auto 1rem auto;">
@@ -113,6 +117,15 @@
         <i class="fas fa-arrow-up"></i>
     </button>
 
+    <!-- Firebase Compat SDKs (Auth & Firestore for Secure Live Portfolio Editing) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <!-- Firebase Public Config & Central Portfolio Data Store -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/portfolio-store.js"></script>
+
     <!-- Modular Section Files (Edit any section independently!) -->
     <script src="sections/home.js"></script>
     <script src="sections/about.js"></script>
@@ -124,5 +137,8 @@
 
     <!-- Main Portfolio Interaction & Animation Engine -->
     <script src="js/main.js"></script>
+
+    <!-- Secret 7-Tap Admin Login & Live Portfolio Editor -->
+    <script src="js/admin.js"></script>
 </body>
 </html>
