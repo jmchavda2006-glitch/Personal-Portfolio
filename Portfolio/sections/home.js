@@ -10,7 +10,10 @@ window.renderHomeSection = function renderHomeSection() {
 
     const esc = store.escapeHtml;
     const home = store.getData().home || {};
-    const logoSrc = home.logoSrc || "J.png";
+    const defaultLogoSrc = home.logoSrc || "J.png";
+    const logoSrc = (window.PORTFOLIO_THEME_MANAGER && typeof window.PORTFOLIO_THEME_MANAGER.getThemeLogoSrc === "function")
+        ? window.PORTFOLIO_THEME_MANAGER.getThemeLogoSrc(defaultLogoSrc)
+        : defaultLogoSrc;
 
     window.PORTFOLIO_TYPING_WORDS = Array.isArray(home.typingWords) && home.typingWords.length
         ? home.typingWords
@@ -28,7 +31,7 @@ window.renderHomeSection = function renderHomeSection() {
         <header id="hero" class="hero-section">
             <div class="hero-content reveal-on-scroll">
                 <a href="#hero" class="logo-link" title="Jigar Chavda">
-                    <img src="${esc(logoSrc)}" alt="Jigar Chavda Logo" class="site-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <img src="${esc(logoSrc)}" alt="Jigar Chavda Logo" class="site-logo" onerror="if(!this.dataset.triedDefault){this.dataset.triedDefault='1';this.src='${esc(defaultLogoSrc)}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
                     <div class="hero-logo-fallback" style="display: none;"><span class="gradient-text">J</span></div>
                 </a>
 

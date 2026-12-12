@@ -1,0 +1,207 @@
+/* ==========================================================================
+   MAIN THEME 1: JC CYBER-MECH (CARBON BLACK, ARMOR WHITE & LASER CRIMSON)
+   File: themes/jc-cyber.css
+   Signature Top-Tier Theme (Color < Special < Main):
+   Inspired by chamfered white/black mecha armor plates, glowing laser-red
+   angled chevron rails, hexagonal tech rings, and diagonal ///// slash vents.
+   ========================================================================== */
+
+body[data-theme="jc-cyber"] {
+    --lime-start: #050608;
+    --lime-mid: #0c0e14;
+    --lime-end: #040507;
+    --blob-1-bg: #ff1e2d;
+    --blob-2-bg: #e2e8f0;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: rgba(226, 232, 240, 0.68);
+
+    --card-bg: linear-gradient(150deg, rgba(16, 18, 24, 0.88) 0%, rgba(8, 9, 13, 0.94) 100%);
+    --card-bg-hover: linear-gradient(150deg, rgba(24, 26, 34, 0.94) 0%, rgba(12, 13, 18, 0.97) 100%);
+    --card-border: rgba(255, 255, 255, 0.22);
+    --card-border-hover: rgba(255, 30, 45, 0.92);
+    --card-highlight: rgba(255, 255, 255, 0.45);
+    --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(255, 30, 45, 0.45);
+    --card-shadow-hover: 0 26px 64px rgba(0, 0, 0, 0.85), 0 0 34px rgba(255, 30, 45, 0.34);
+    --spotlight-color: rgba(255, 30, 45, 0.22);
+
+    --nav-bg: rgba(9, 11, 16, 0.9);
+    --pill-bg: rgba(20, 23, 30, 0.86);
+    --pill-bg-hover: rgba(255, 30, 45, 0.22);
+    --input-bg: rgba(10, 12, 17, 0.94);
+    --modal-surface: rgba(11, 13, 18, 0.98);
+
+    --primary-glow: #ff1e2d;
+    --secondary-glow: #e2e8f0;
+    --secondary-glow-hover: #ffffff;
+    --accent-bright: #ff4d5a;
+    --accent-deep: #b91c1c;
+    --accent-light: #ffffff;
+    --accent-rgb: 255, 30, 45;
+    --secondary-rgb: 226, 232, 240;
+    --btn-primary-text-dark: #ffffff;
+    --gradient-main: linear-gradient(135deg, #ffffff 0%, #ff4d5a 52%, #ff1e2d 100%);
+
+    /* Subtle carbon-fiber micro-weave background texture */
+    background-image:
+        repeating-linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.018) 0px,
+            rgba(255, 255, 255, 0.018) 2px,
+            transparent 2px,
+            transparent 8px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            rgba(255, 30, 45, 0.022) 0px,
+            rgba(255, 30, 45, 0.022) 2px,
+            transparent 2px,
+            transparent 8px
+        ),
+        radial-gradient(circle at 50% 0%, rgba(255, 30, 45, 0.14) 0%, transparent 55%),
+        linear-gradient(160deg, var(--lime-start) 0%, var(--lime-mid) 50%, var(--lime-end) 100%);
+    background-attachment: fixed;
+}
+
+/* Chamfered Mecha Armor Plates with White Rim & Laser-Red Vent Bar */
+body[data-theme="jc-cyber"] .glass-card {
+    border-radius: 4px;
+    clip-path: polygon(
+        18px 0%, calc(100% - 18px) 0%,
+        100% 18px, 100% calc(100% - 18px),
+        calc(100% - 18px) 100%, 18px 100%,
+        0% calc(100% - 18px), 0% 18px
+    );
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    box-shadow: var(--card-shadow);
+    position: relative;
+}
+
+/* Signature Diagonal ///// Laser-Red Armor Slash Vents on Cards */
+body[data-theme="jc-cyber"] .glass-card::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 22px;
+    width: 58px;
+    height: 7px;
+    background: repeating-linear-gradient(
+        -55deg,
+        #ff1e2d 0px,
+        #ff1e2d 5px,
+        transparent 5px,
+        transparent 10px
+    );
+    opacity: 0.78;
+    filter: drop-shadow(0 0 6px rgba(255, 30, 45, 0.85));
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* High-Velocity White + Laser-Red Specular Sweep on Hover */
+body[data-theme="jc-cyber"] .glass-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -135%;
+    width: 68%;
+    height: 100%;
+    background: linear-gradient(
+        112deg,
+        transparent 0%,
+        rgba(255, 30, 45, 0.14) 40%,
+        rgba(255, 255, 255, 0.24) 50%,
+        rgba(255, 30, 45, 0.14) 60%,
+        transparent 100%
+    );
+    transform: skewX(-22deg);
+    pointer-events: none;
+    z-index: 2;
+    transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-theme="jc-cyber"] .glass-card:hover::after {
+    left: 160%;
+}
+
+/* Mecha HUD Navigation Bar */
+body[data-theme="jc-cyber"] .navbar {
+    border-radius: 6px 22px 6px 22px;
+    overflow: visible !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 2px solid rgba(255, 30, 45, 0.88);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.76), 0 0 24px rgba(255, 30, 45, 0.24);
+}
+
+/* Chamfered Armored Buttons & Filter Tabs */
+body[data-theme="jc-cyber"] .btn,
+body[data-theme="jc-cyber"] .filter-tab-btn,
+body[data-theme="jc-cyber"] .skill-cat-btn {
+    border-radius: 3px;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    font-weight: 700;
+}
+
+body[data-theme="jc-cyber"] .btn-primary {
+    background: linear-gradient(135deg, #ff1e2d 0%, #b91c1c 65%, #7f1d1d 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow: 0 6px 24px rgba(255, 30, 45, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+body[data-theme="jc-cyber"] .btn-primary:hover {
+    background: linear-gradient(135deg, #ff3342 0%, #dc2626 65%, #991b1b 100%) !important;
+    box-shadow: 0 0 26px rgba(255, 30, 45, 0.85), 0 0 10px rgba(255, 255, 255, 0.45) !important;
+}
+
+body[data-theme="jc-cyber"] .btn-secondary {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+body[data-theme="jc-cyber"] .btn-secondary:hover {
+    border-color: #ff1e2d !important;
+    box-shadow: 0 0 18px rgba(255, 30, 45, 0.45) !important;
+}
+
+/* Armored Hero Badge & Hex-Ring Glow */
+body[data-theme="jc-cyber"] .site-logo {
+    filter: drop-shadow(0 0 14px rgba(255, 30, 45, 0.65)) drop-shadow(0 0 24px rgba(255, 255, 255, 0.25));
+}
+
+body[data-theme="jc-cyber"] .footer-logo-btn {
+    box-shadow: 0 0 20px rgba(255, 30, 45, 0.65), 0 0 40px rgba(255, 255, 255, 0.22);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+body[data-theme="jc-cyber"] .timeline-dot {
+    background: radial-gradient(circle, #ffffff 0%, #ff4d5a 50%, #991b1b 100%);
+    border-color: #ffffff;
+    box-shadow: 0 0 18px rgba(255, 30, 45, 0.85), 0 0 8px rgba(255, 255, 255, 0.65);
+}
+
+body[data-theme="jc-cyber"] .gradient-text {
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 32%, #ff4d5a 68%, #ff1e2d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body[data-theme="jc-cyber"] .scroll-progress-bar {
+    background: linear-gradient(90deg, #ffffff 0%, #ff1e2d 50%, #ff4d5a 100%);
+    box-shadow: 0 0 14px rgba(255, 30, 45, 0.9);
+}
+
+/* Razor White-to-Laser-Red 3D Mecha Cursor */
+body[data-theme="jc-cyber"] .custom-cursor-arrow {
+    background: linear-gradient(135deg, #ffffff 0%, #ff4d5a 55%, #ff1e2d 100%);
+    filter: drop-shadow(0 0 10px rgba(255, 30, 45, 0.9));
+}
+
+body[data-theme="jc-cyber"] .custom-cursor-dot {
+    background: radial-gradient(circle, rgba(255, 30, 45, 0.5) 0%, rgba(255, 255, 255, 0.16) 46%, transparent 72%);
+}

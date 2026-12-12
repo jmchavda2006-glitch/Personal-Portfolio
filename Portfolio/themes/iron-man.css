@@ -103,7 +103,10 @@ body[data-theme="iron-man"] .btn-primary:hover {
 }
 
 /* Arc Reactor Subtle Cyan-White Core Glow on Hero Logo & Timeline Dots */
-body[data-theme="iron-man"] .site-logo,
+body[data-theme="iron-man"] .site-logo {
+    filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 24px rgba(250, 204, 21, 0.35));
+}
+
 body[data-theme="iron-man"] .footer-logo-btn {
     box-shadow: 0 0 18px rgba(56, 189, 248, 0.65), 0 0 36px rgba(250, 204, 21, 0.35);
     border: 2px solid rgba(186, 230, 253, 0.85);

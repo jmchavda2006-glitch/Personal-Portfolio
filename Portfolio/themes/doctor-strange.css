@@ -75,7 +75,10 @@ body[data-theme="doctor-strange"] .btn-primary:hover {
 }
 
 /* Eye of Agamotto Time Stone Halo on Hero Logo & Timeline Dots */
-body[data-theme="doctor-strange"] .site-logo,
+body[data-theme="doctor-strange"] .site-logo {
+    filter: drop-shadow(0 0 14px rgba(34, 197, 94, 0.72)) drop-shadow(0 0 24px rgba(245, 158, 11, 0.35));
+}
+
 body[data-theme="doctor-strange"] .footer-logo-btn {
     border: 2px solid rgba(74, 222, 128, 0.85);
     box-shadow: 0 0 20px rgba(34, 197, 94, 0.7), 0 0 38px rgba(245, 158, 11, 0.35);

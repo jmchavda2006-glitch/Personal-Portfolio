@@ -94,7 +94,10 @@ body[data-theme="loki"] .btn-primary:hover {
     box-shadow: 0 0 22px rgba(250, 204, 21, 0.75), 0 8px 28px rgba(22, 163, 74, 0.55) !important;
 }
 
-body[data-theme="loki"] .site-logo,
+body[data-theme="loki"] .site-logo {
+    filter: drop-shadow(0 0 14px rgba(74, 222, 128, 0.72)) drop-shadow(0 0 24px rgba(250, 204, 21, 0.38));
+}
+
 body[data-theme="loki"] .footer-logo-btn {
     border: 2px solid rgba(250, 204, 21, 0.85);
     box-shadow: 0 0 20px rgba(34, 197, 94, 0.7), 0 0 38px rgba(234, 179, 8, 0.38);

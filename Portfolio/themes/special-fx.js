@@ -757,6 +757,342 @@
         rafId = requestAnimationFrame(render);
     }
 
+
+    // ----------------------------------------------------------------------
+    // 7. MAIN THEMES (JC CYBER-MECH & JC DOOMSDAY)
+    // Pure geometric mecha HUD inspiration (NO logo image reused):
+    //  - Symmetrical angled glowing side chevron rails (>  <)
+    //  - Rotating segmented hexagonal tech ring with white/accent arcs
+    //  - Diagonal ///// slash accent bars + energy sparks / Doomsday flames
+    // ----------------------------------------------------------------------
+    function startMainMechaHUDFX(themeId, palette) {
+        const canvas = document.createElement("canvas");
+        canvas.style.cssText = "width:100%;height:100%;display:block;opacity:0.94;";
+        bgLayer.appendChild(canvas);
+        const ctx = canvas.getContext("2d");
+
+        let w = 0, h = 0, cx = 0, cy = 0, hexR = 200;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Smooth scroll tracking (0 = top of page, 1 = bottom of page)
+        let targetScroll = 0;
+        let smoothScroll = 0;
+        let lastScrollY = window.scrollY || 0;
+        let scrollVel = 0;
+
+        function updateScroll() {
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const currY = window.scrollY || 0;
+            targetScroll = Math.min(1, Math.max(0, currY / maxScroll));
+            const delta = Math.abs(currY - lastScrollY);
+            scrollVel = Math.min(1.6, scrollVel + delta * 0.008);
+            lastScrollY = currY;
+        }
+
+        function resize() {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            cx = w * 0.5;
+            cy = h * 0.5;
+            hexR = Math.min(w, h) * 0.34;
+            updateScroll();
+        }
+        resize();
+        window.addEventListener("resize", resize);
+        window.addEventListener("scroll", updateScroll, { passive: true });
+
+        // Energy sparks / Doomsday flames
+        const sparks = Array.from({ length: palette.flameMode ? 68 : 48 }, (_, idx) => ({
+            x: palette.flameMode && idx % 2 === 0
+                ? (Math.random() < 0.65 ? Math.random() * (w * 0.36) : w - Math.random() * (w * 0.36))
+                : Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * (palette.flameMode ? 0.95 : 0.5),
+            vy: -(0.5 + Math.random() * (palette.flameMode ? 1.75 : 0.95)),
+            size: palette.flameMode ? (2.2 + Math.random() * 4.6) : (1.4 + Math.random() * 2.6),
+            phase: Math.random() * Math.PI * 2,
+            isSecondary: idx % 3 === 0
+        }));
+
+        function drawPolygon(sides, x, y, radius, rot, strokeStyle, lineWidth, dashed) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                const a = ((Math.PI * 2) / sides) * i - Math.PI / 6;
+                const px = Math.cos(a) * radius;
+                const py = Math.sin(a) * radius;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            if (dashed) ctx.setLineDash(dashed);
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawRadialTicks(x, y, radius, count, rot, strokeStyle, len) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < count; i++) {
+                const a = (Math.PI * 2 * i) / count;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+                ctx.lineTo(Math.cos(a) * (radius + len), Math.sin(a) * (radius + len));
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawSideChevronRail(side, pulse, sProg, energyBoost) {
+            // side = -1 (left) or +1 (right)
+            const edgeX = side < 0 ? 0 : w;
+            const dir = -side;
+            // Rails dynamically expand inward and shift vertically with scroll
+            const inset = Math.min(w * (0.12 + 0.06 * Math.sin(sProg * Math.PI)), 185);
+            const midY = cy + Math.sin(sProg * Math.PI * 2) * (h * 0.14);
+            const spanY = Math.min(h * (0.30 + 0.12 * sProg), 310);
+
+            ctx.save();
+            ctx.shadowColor = palette.primaryGlow;
+            ctx.shadowBlur = (16 + 12 * energyBoost) * pulse;
+            ctx.strokeStyle = palette.primaryLine((0.30 + 0.22 * pulse + 0.14 * sProg).toFixed(2));
+            ctx.lineWidth = 2.8 + sProg * 1.1;
+
+            // Outer heavy mecha rail
+            ctx.beginPath();
+            ctx.moveTo(edgeX, midY - spanY);
+            ctx.lineTo(edgeX + dir * (inset * 0.62), midY - spanY * 0.56);
+            ctx.lineTo(edgeX + dir * inset, midY);
+            ctx.lineTo(edgeX + dir * (inset * 0.62), midY + spanY * 0.56);
+            ctx.lineTo(edgeX, midY + spanY);
+            ctx.stroke();
+
+            // Inner white/chrome highlight rail
+            ctx.shadowColor = palette.whiteGlow;
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(0.18 + 0.12 * pulse).toFixed(2)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(edgeX, midY - spanY * 0.72);
+            ctx.lineTo(edgeX + dir * (inset * 0.45), midY - spanY * 0.36);
+            ctx.lineTo(edgeX + dir * (inset * 0.74), midY);
+            ctx.lineTo(edgeX + dir * (inset * 0.45), midY + spanY * 0.36);
+            ctx.lineTo(edgeX, midY + spanY * 0.72);
+            ctx.stroke();
+
+            // Stacked scroll-driven chevron echoes (> >> >>>)
+            const echoCount = 1 + Math.floor(sProg * 2.5);
+            for (let e = 0; e < echoCount; e++) {
+                const offset = inset * (1.12 + e * 0.16);
+                const tipX = edgeX + dir * offset;
+                const alpha = Math.max(0.18, (0.65 - e * 0.18) * pulse);
+                ctx.strokeStyle = e % 2 === 0
+                    ? palette.primaryLine(alpha.toFixed(2))
+                    : `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(2)})`;
+                ctx.lineWidth = 2.2 - e * 0.4;
+                const chSize = 18 - e * 3;
+                ctx.beginPath();
+                ctx.moveTo(tipX - dir * chSize, midY - chSize);
+                ctx.lineTo(tipX, midY);
+                ctx.lineTo(tipX - dir * chSize, midY + chSize);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawScrollCircuitGrid(sProg, pulse) {
+            // Mid-to-bottom scroll zone reveals subtle diagonal mecha circuit beams
+            const gridAlpha = Math.sin(sProg * Math.PI) * 0.18 + sProg * 0.12;
+            if (gridAlpha <= 0.02) return;
+            ctx.save();
+            ctx.strokeStyle = palette.primaryLine((gridAlpha * pulse).toFixed(3));
+            ctx.lineWidth = 1.1;
+            const spacing = 130;
+            const shiftY = (sProg * 260) % spacing;
+            for (let y = -spacing; y < h + spacing; y += spacing) {
+                const yy = y + shiftY;
+                ctx.beginPath();
+                ctx.moveTo(0, yy);
+                ctx.lineTo(w * 0.18, yy);
+                ctx.lineTo(w * 0.24, yy - 34);
+                ctx.moveTo(w, yy);
+                ctx.lineTo(w * 0.82, yy);
+                ctx.lineTo(w * 0.76, yy + 34);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        let t = 0;
+        function render() {
+            if (activeMode !== themeId) {
+                window.removeEventListener("resize", resize);
+                window.removeEventListener("scroll", updateScroll);
+                return;
+            }
+            t += 0.015;
+            smoothScroll += (targetScroll - smoothScroll) * 0.08;
+            scrollVel *= 0.92;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const pulse = 0.68 + 0.32 * Math.sin(t * 2.1 + smoothScroll * 4);
+            const energyBoost = Math.min(1, scrollVel);
+
+            // Dynamic focal center shifts gently with scroll depth
+            const coreX = cx + Math.sin(smoothScroll * Math.PI * 2) * (w * 0.06);
+            const coreY = cy + (smoothScroll - 0.5) * (h * 0.12);
+            const scaleMod = 0.92 + Math.sin(smoothScroll * Math.PI) * 0.24 + energyBoost * 0.06;
+
+            // Scroll-evolving ambient energy aura (intensifies toward deeper sections)
+            const aura = ctx.createRadialGradient(coreX, coreY, hexR * 0.08, coreX, coreY, hexR * (1.35 + smoothScroll * 0.45));
+            aura.addColorStop(0, palette.primaryLine((0.10 + smoothScroll * 0.10 + energyBoost * 0.06) * pulse));
+            aura.addColorStop(0.55, palette.secondaryLine(0.05 + smoothScroll * 0.05));
+            aura.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = aura;
+            ctx.fillRect(0, 0, w, h);
+
+            // Scroll-reactive diagonal mecha circuit grid
+            drawScrollCircuitGrid(smoothScroll, pulse);
+
+            // Symmetrical glowing side chevron rails (glide & multiply with scroll)
+            drawSideChevronRail(-1, pulse, smoothScroll, energyBoost);
+            drawSideChevronRail(1, pulse, smoothScroll, energyBoost);
+
+            // Scroll-driven counter-rotating geometric HUD rings (morphing across sections)
+            const scrollAngle = smoothScroll * Math.PI * 1.8;
+
+            // Outer white segmented hexagon
+            drawPolygon(
+                6, coreX, coreY, hexR * 1.06 * scaleMod,
+                t * 0.07 + scrollAngle,
+                `rgba(255, 255, 255, ${(0.12 + 0.08 * pulse).toFixed(2)})`,
+                1.5, [36, 14, 10, 14]
+            );
+
+            // Primary accent hexagon (counter-rotates with scroll)
+            drawPolygon(
+                6, coreX, coreY, hexR * 0.91 * scaleMod,
+                -t * 0.10 - scrollAngle * 1.35,
+                palette.primaryLine((0.24 + 0.16 * pulse + 0.10 * smoothScroll).toFixed(2)),
+                2.3, [54, 20]
+            );
+
+            // Mid-scroll octagonal armor lattice fades in smoothly as you scroll past Hero
+            const octAlpha = Math.sin(smoothScroll * Math.PI);
+            if (octAlpha > 0.04) {
+                drawPolygon(
+                    8, coreX, coreY, hexR * (0.76 + 0.14 * octAlpha) * scaleMod,
+                    t * 0.09 + scrollAngle * 0.8,
+                    palette.secondaryLine((octAlpha * 0.28).toFixed(2)),
+                    1.6, [24, 16]
+                );
+            }
+
+            // Deep-scroll overdrive triangle/diamond reactor core fades in toward lower sections
+            if (smoothScroll > 0.35) {
+                const deepAlpha = Math.min(1, (smoothScroll - 0.35) / 0.5);
+                drawPolygon(
+                    3, coreX, coreY, hexR * 0.58 * scaleMod,
+                    t * 0.14 + scrollAngle * 1.6,
+                    palette.primaryLine((deepAlpha * 0.32 * pulse).toFixed(2)),
+                    1.8, null
+                );
+                drawPolygon(
+                    3, coreX, coreY, hexR * 0.58 * scaleMod,
+                    t * 0.14 + scrollAngle * 1.6 + Math.PI,
+                    `rgba(255, 255, 255, ${(deepAlpha * 0.18).toFixed(2)})`,
+                    1.2, [18, 12]
+                );
+            }
+
+            // Radial HUD calibration ticks rotating directly with scroll
+            drawRadialTicks(
+                coreX, coreY, hexR * 1.13 * scaleMod, 24,
+                scrollAngle * 0.65,
+                palette.primaryLine((0.16 + 0.14 * smoothScroll).toFixed(2)),
+                8 + smoothScroll * 8
+            );
+
+            // Subtle scanning horizontal laser beam (speeds up gently on scroll)
+            const scanY = (((t * 42) + smoothScroll * h * 1.5) % (h + 120)) - 60;
+            const scanGrad = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 22);
+            scanGrad.addColorStop(0, "rgba(0,0,0,0)");
+            scanGrad.addColorStop(0.5, palette.primaryLine((0.08 + energyBoost * 0.08).toFixed(2)));
+            scanGrad.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = scanGrad;
+            ctx.fillRect(0, scanY - 22, w, 44);
+
+            // Rising plasma sparks / Doomsday lime-emerald flames (accelerated by scroll)
+            const speedMult = 1 + smoothScroll * 0.65 + energyBoost * 1.6;
+            for (let i = 0; i < sparks.length; i++) {
+                const p = sparks[i];
+                p.x += (p.vx + Math.sin(t * 2 + p.phase) * (palette.flameMode ? 0.65 : 0.25)) * (1 + energyBoost * 0.6);
+                p.y += p.vy * speedMult;
+                if (p.y < -20) {
+                    p.y = h + 18;
+                    p.x = palette.flameMode && i % 2 === 0
+                        ? (Math.random() < 0.65 ? Math.random() * (w * 0.36) : w - Math.random() * (w * 0.36))
+                        : Math.random() * w;
+                }
+                if (p.x < -20) p.x = w + 18;
+                if (p.x > w + 20) p.x = -18;
+
+                const alpha = (0.28 + 0.48 * Math.sin(t * 2.6 + p.phase)).toFixed(2);
+                if (palette.flameMode) {
+                    const flameR = p.size * (2.2 + smoothScroll * 1.0);
+                    const grad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, flameR);
+                    grad.addColorStop(0, p.isSecondary ? `rgba(190, 242, 100, ${alpha})` : `rgba(0, 255, 102, ${alpha})`);
+                    grad.addColorStop(1, "rgba(0, 255, 102, 0)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, flameR, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = p.isSecondary
+                        ? `rgba(255, 255, 255, ${alpha})`
+                        : palette.primaryLine(alpha);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * (1 + smoothScroll * 0.35), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            rafId = requestAnimationFrame(render);
+        }
+        rafId = requestAnimationFrame(render);
+    }
+
+    function startJCCyberFX() {
+        startMainMechaHUDFX("jc-cyber", {
+            primaryGlow: "rgba(255, 30, 45, 0.85)",
+            whiteGlow: "rgba(255, 255, 255, 0.7)",
+            primaryLine: (a) => `rgba(255, 30, 45, ${a})`,
+            secondaryLine: (a) => `rgba(255, 255, 255, ${a})`,
+            flameMode: false
+        });
+    }
+
+    function startJCDoomsdayFX() {
+        startMainMechaHUDFX("jc-doomsday", {
+            primaryGlow: "rgba(0, 255, 102, 0.9)",
+            whiteGlow: "rgba(190, 242, 100, 0.75)",
+            primaryLine: (a) => `rgba(0, 255, 102, ${a})`,
+            secondaryLine: (a) => `rgba(190, 242, 100, ${a})`,
+            flameMode: true
+        });
+    }
+
     function setTheme(themeId) {
         if (themeId === activeMode) return;
         stopCurrentFX();
@@ -775,6 +1111,10 @@
             startThorLightningFX();
         } else if (themeId === "loki") {
             startLokiMagicFX();
+        } else if (themeId === "jc-cyber") {
+            startJCCyberFX();
+        } else if (themeId === "jc-doomsday") {
+            startJCDoomsdayFX();
         }
     }
 

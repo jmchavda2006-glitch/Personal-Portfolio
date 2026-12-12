@@ -1,21 +1,29 @@
 // ==========================================================================
-// MULTI-THEME & SPECIAL THEME MANAGER (POPUP SWITCHER + LOCALSTORAGE SYNC)
+// MULTI-THEME, SPECIAL THEME & MAIN THEME MANAGER (POPUP + LOCALSTORAGE)
 // File: themes/theme-manager.js
+// Tier Hierarchy: Color Themes < Special Themes < Main Themes
 // ==========================================================================
 
 (function initThemeManager() {
     const THEMES = {
-        "iron-man":   { label: "Iron Man",    special: true },
-        "jarvis":         { label: "J.A.R.V.I.S.",   special: true },
-        "spider-man":     { label: "Spider-Man",     special: true },
-        "doctor-strange": { label: "Doctor Strange", special: true },
-        "thor":           { label: "Thor",           special: true },
-        "loki":           { label: "Loki",           special: true },
-        "lime-green": { label: "Lime Green",  special: false },
-        "sky-blue":   { label: "Sky Blue",    special: false },
-        "lavender":   { label: "Lavender",    special: false },
-        "gold":       { label: "Gold",        special: false },
-        "silver":     { label: "Silver",      special: false }
+        // Tier 1 (Top): Main Themes
+        "jc-cyber":       { label: "Jigar Chavda Signature", special: true, tier: "main" },
+        "jc-doomsday":    { label: "Jigar Chavda Doomsday",  special: true, tier: "main" },
+
+        // Tier 2: Special Themes
+        "iron-man":       { label: "Iron Man",       special: true, tier: "special" },
+        "jarvis":         { label: "J.A.R.V.I.S.",   special: true, tier: "special" },
+        "spider-man":     { label: "Spider-Man",     special: true, tier: "special" },
+        "doctor-strange": { label: "Doctor Strange", special: true, tier: "special" },
+        "thor":           { label: "Thor",           special: true, tier: "special" },
+        "loki":           { label: "Loki",           special: true, tier: "special" },
+
+        // Tier 3: Color Themes (Light & Dark modes)
+        "lime-green":     { label: "Lime Green",     special: false, tier: "color" },
+        "sky-blue":       { label: "Sky Blue",       special: false, tier: "color" },
+        "lavender":       { label: "Lavender",       special: false, tier: "color" },
+        "gold":           { label: "Gold",           special: false, tier: "color" },
+        "silver":         { label: "Silver",         special: false, tier: "color" }
     };
 
     const STORAGE_THEME_KEY = "portfolio-visual-theme";
@@ -51,18 +59,65 @@
     }
     preferredDark = safeGet(STORAGE_MODE_KEY) === "dark";
 
+    const THEME_LOGOS = {
+        "jc-cyber": "J1.png",
+        "jc-doomsday": "J2.png"
+    };
+
+    function getThemeLogoSrc(fallbackSrc) {
+        const defaultLogo = fallbackSrc
+            || (window.PORTFOLIO_STORE && window.PORTFOLIO_STORE.getData().home && window.PORTFOLIO_STORE.getData().home.logoSrc)
+            || "J.png";
+        return THEME_LOGOS[currentTheme] || defaultLogo;
+    }
+
+    function applyLogoToImg(imgEl, targetSrc, fallbackSrc) {
+        if (!imgEl) return;
+        imgEl.dataset.fallbackLogo = fallbackSrc || "J.png";
+        imgEl.onerror = function () {
+            if (!this.src.endsWith(this.dataset.fallbackLogo)) {
+                this.onerror = function () {
+                    this.style.display = "none";
+                    if (this.nextElementSibling) this.nextElementSibling.style.display = "flex";
+                };
+                this.src = this.dataset.fallbackLogo;
+            } else {
+                this.style.display = "none";
+                if (this.nextElementSibling) this.nextElementSibling.style.display = "flex";
+            }
+        };
+        imgEl.style.display = "";
+        if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = "none";
+        if (imgEl.getAttribute("src") !== targetSrc) {
+            imgEl.setAttribute("src", targetSrc);
+        }
+    }
+
+    function syncThemeLogos() {
+        const defaultLogo = (window.PORTFOLIO_STORE && window.PORTFOLIO_STORE.getData().home && window.PORTFOLIO_STORE.getData().home.logoSrc) || "J.png";
+        const targetSrc = getThemeLogoSrc(defaultLogo);
+        document.querySelectorAll(".site-logo, .footer-logo-img").forEach((img) => {
+            applyLogoToImg(img, targetSrc, defaultLogo);
+        });
+    }
+
+    function getTierName(meta) {
+        return meta.tier === "main" ? "Main Theme" : "Special Theme";
+    }
+
     function applyThemeState(showToast = false) {
         const meta = THEMES[currentTheme] || THEMES["lime-green"];
         document.body.setAttribute("data-theme", currentTheme);
         if (window.PORTFOLIO_SPECIAL_FX) window.PORTFOLIO_SPECIAL_FX.setTheme(currentTheme);
+        syncThemeLogos();
 
         if (meta.special) {
             document.body.classList.remove("dark-theme");
             if (modeToggleBtn) {
                 modeToggleBtn.classList.add("special-locked");
-                modeToggleBtn.title = `${meta.label} is a Special Theme (switch to a Color Theme for Light/Dark mode)`;
+                modeToggleBtn.title = `${meta.label} is a ${getTierName(meta)} (switch to a Color Theme for Light/Dark mode)`;
             }
-            if (modeIcon) modeIcon.className = "fas fa-wand-magic-sparkles";
+            if (modeIcon) modeIcon.className = meta.tier === "main" ? "fas fa-crown" : "fas fa-wand-magic-sparkles";
         } else {
             document.body.classList.toggle("dark-theme", preferredDark);
             if (modeToggleBtn) {
@@ -83,7 +138,7 @@
 
         if (showToast) {
             if (meta.special) {
-                notify(`${meta.label} Special Theme activated.`, true);
+                notify(`${meta.label} ${getTierName(meta)} activated.`, true);
             } else {
                 notify(`${meta.label} (${preferredDark ? "Dark" : "Light"} Mode) activated.`, true);
             }
@@ -140,9 +195,8 @@
         });
     }
 
-    // Override Light/Dark toggle so it coordinates cleanly with Special & Color Themes
+    // Override Light/Dark toggle so it coordinates cleanly with Main, Special & Color Themes
     if (modeToggleBtn) {
-        // Clone node to replace any earlier direct listener from main.js
         const freshBtn = modeToggleBtn.cloneNode(true);
         modeToggleBtn.parentNode.replaceChild(freshBtn, modeToggleBtn);
         freshBtn.addEventListener("click", toggleDarkMode);
@@ -157,8 +211,8 @@
         if (!liveModeBtn) return;
         if (meta.special) {
             liveModeBtn.classList.add("special-locked");
-            liveModeBtn.title = `${meta.label} is a Special Theme (switch to a Color Theme for Light/Dark mode)`;
-            if (liveModeIcon) liveModeIcon.className = "fas fa-wand-magic-sparkles";
+            liveModeBtn.title = `${meta.label} is a ${getTierName(meta)} (switch to a Color Theme for Light/Dark mode)`;
+            if (liveModeIcon) liveModeIcon.className = meta.tier === "main" ? "fas fa-crown" : "fas fa-wand-magic-sparkles";
         } else {
             liveModeBtn.classList.remove("special-locked");
             liveModeBtn.title = "Toggle Light / Dark Mode (Shortcut: T)";
@@ -181,7 +235,9 @@
             }
         },
         toggleDarkMode,
-        getCurrentTheme: () => currentTheme
+        getCurrentTheme: () => currentTheme,
+        getThemeLogoSrc,
+        syncThemeLogos
     };
 
     // Initial sync on page load

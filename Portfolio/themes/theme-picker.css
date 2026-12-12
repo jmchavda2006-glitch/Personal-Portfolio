@@ -14,8 +14,12 @@
     position: absolute;
     top: calc(100% + 14px);
     right: -10px;
-    width: 278px;
+    width: 286px;
     max-width: calc(100vw - 24px);
+    max-height: 76vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     background: var(--modal-surface);
     backdrop-filter: blur(26px) saturate(160%);
     -webkit-backdrop-filter: blur(26px) saturate(160%);
@@ -56,6 +60,29 @@
     font-size: 0.72rem;
 }
 
+/* Signature Top-Tier Main Themes Header & Elevated Option Cards */
+.theme-group-label.main-tier {
+    color: var(--text-primary);
+    letter-spacing: 1.3px;
+}
+
+.theme-group-label.main-tier i {
+    color: var(--primary-glow);
+    filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.75));
+}
+
+.theme-tier-badge {
+    margin-left: auto;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    padding: 0.14rem 0.42rem;
+    border-radius: 999px;
+    background: rgba(var(--accent-rgb), 0.16);
+    border: 1px solid rgba(var(--accent-rgb), 0.48);
+    color: var(--primary-glow);
+}
+
 .theme-group-divider {
     height: 1px;
     background: var(--card-border);
@@ -83,13 +110,22 @@
     font-size: 0.85rem;
     font-weight: 600;
     text-align: left;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.theme-option-btn.main-tier-btn {
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border-color: rgba(var(--accent-rgb), 0.24);
 }
 
 .theme-option-btn:hover {
     background: rgba(var(--accent-rgb), 0.12);
     border-color: rgba(var(--accent-rgb), 0.35);
     transform: translateX(2px);
+}
+
+.theme-option-btn.main-tier-btn:hover {
+    box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.22);
 }
 
 .theme-option-btn.active {
@@ -114,6 +150,17 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
+/* Main Theme Swatches */
+.swatch-jc-cyber {
+    background: linear-gradient(135deg, #090b10 0%, #ffffff 48%, #ff1e2d 100%);
+    box-shadow: 0 0 8px rgba(255, 30, 45, 0.65);
+}
+.swatch-jc-doomsday {
+    background: linear-gradient(135deg, #040a06 0%, #ffffff 45%, #00ff66 78%, #bef264 100%);
+    box-shadow: 0 0 8px rgba(0, 255, 102, 0.68);
+}
+
+/* Special Theme Swatches */
 .swatch-iron-man {
     background: linear-gradient(135deg, #b91c1c 0%, #ef4444 45%, #facc15 100%);
 }
@@ -132,6 +179,8 @@
 .swatch-loki {
     background: linear-gradient(135deg, #15803d 0%, #22c55e 48%, #eab308 100%);
 }
+
+/* Color Theme Swatches */
 .swatch-lime-green {
     background: linear-gradient(135deg, #14532d 0%, #10b981 65%, #aeffed 100%);
 }
@@ -171,7 +220,7 @@
     opacity: 1;
 }
 
-/* Dim Light/Dark toggle cleanly when a Special Theme is active */
+/* Dim Light/Dark toggle cleanly when a Main or Special Theme is active */
 .theme-btn.special-locked {
     opacity: 0.45;
 }
@@ -179,6 +228,6 @@
 @media (max-width: 520px) {
     .theme-picker-popup {
         right: -46px;
-        width: min(275px, calc(100vw - 24px));
+        width: min(280px, calc(100vw - 24px));
     }
 }
